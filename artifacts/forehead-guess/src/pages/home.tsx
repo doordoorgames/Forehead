@@ -96,7 +96,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
   }, [tutorial]);
 
   const requestCreateAccess = async () => {
-    type HostAccess = { role?: string; remainingMinutes?: number; activeSessionEndsAt?: string | null };
+    type HostAccess = { permanentTestAccess?: boolean; role?: string; remainingMinutes?: number; activeSessionEndsAt?: string | null };
     const apiOrigin = "https://dordorgames-production.up.railway.app";
     try {
       let response = await fetch(`${apiOrigin}/api/auth/me`, { credentials: 'include', headers: { Accept: 'application/json' } });
@@ -119,7 +119,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
       if (!response.ok) throw new Error('Account verification failed');
       const account = await response.json() as HostAccess;
       const active = !!account.activeSessionEndsAt && new Date(account.activeSessionEndsAt).getTime() > Date.now();
-      if (account.role === 'host' && (active || (account.remainingMinutes ?? 0) > 0)) return true;
+      if (account.role === 'host' && (account.permanentTestAccess === true || active || (account.remainingMinutes ?? 0) > 0)) return true;
       if (account.role !== 'host') {
         const message = lang === 'ar'
           ? 'أول 30 دقيقة علينا.\n\nينضم أصدقاؤك مجاناً باستخدام رمز الغرفة.'

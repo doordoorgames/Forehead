@@ -392,7 +392,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
           <PetalSwoop />
         </>
       )}
-      {mode !== 'character' && mode !== 'dykm' && mode !== 'charades' && (
+      {mode !== 'character' && mode !== 'dykm' && (
         <>
           <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-primary/20 blur-3xl" />
           <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-secondary/20 blur-3xl" />
@@ -461,18 +461,6 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                 Guess the Character
               </p>
             </div>
-          )}
-          {mode === 'charades' && (
-            <h1
-              className="neon-word mb-4 leading-none"
-              style={{
-                fontSize: 'clamp(48px, 13vw, 100px)',
-                color: '#a855f7',
-                fontFamily: isAr ? "'Changa', sans-serif" : undefined,
-              }}
-            >
-              {t.charadesMode}
-            </h1>
           )}
           {mode === 'dykm' && (
             <div className="mb-4 flex flex-col items-center gap-1" style={{

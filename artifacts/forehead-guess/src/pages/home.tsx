@@ -1,3 +1,4 @@
+import './charades-host.css';
 import { useState, useEffect } from 'react';
 import { useLocation } from 'wouter';
 import PetalSwoop from '@/components/PetalSwoop';
@@ -304,269 +305,55 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
   );
 
   // ──── CHARADES SPECIAL LAYOUTS ────────────────────────────────────────────
-  if (mode === 'charades' && view === 'main') {
+  if (mode === 'charades') {
+    const joining = view === 'join';
+    const action = joining ? t.joinRoom : t.createRoom;
     return (
-      <div style={{
-        position: 'fixed', inset: 0, overflow: 'hidden',
-        backgroundImage: `url(${charadesBgNew})`,
-        backgroundSize: 'cover', backgroundPosition: 'center',
-      }}>
+      <main className="charades-playbook charades-entry" dir={isAr ? 'rtl' : 'ltr'}
+        style={{ backgroundImage: `url(${charadesBgNew})` }}>
         {backToGamesLink}
         {languageSwitcher}
         {accessDialogOverlay}
-        <div style={{
-          position: 'absolute',
-          top: '50%', left: '50%',
-          transform: 'translate(-50%, -50%)',
-          width: 'min(88vw, 420px)',
-          display: 'flex', flexDirection: 'column', gap: 12,
-          padding: 18, background: 'rgba(18, 8, 38, 0.78)',
-          border: '2px solid rgba(255,255,255,0.72)', borderRadius: 18,
-          boxShadow: '0 18px 50px rgba(0,0,0,0.42)', backdropFilter: 'blur(8px)',
-        }}>
-          {[{ label: t.createRoom, action: openCreateView, color: '#ffb703' },
-            { label: t.joinRoom, action: () => setView('join'), color: '#a855f7' }].map(({ label, action, color }) => (
-            <button key={label} type="button" onClick={action} style={{
-              width: '100%', minHeight: 56, padding: '12px 18px',
-              background: color, color: color === '#ffb703' ? '#241300' : '#fff',
-              border: '2px solid rgba(255,255,255,0.8)', borderRadius: 12,
-              fontSize: 'clamp(18px, 5vw, 22px)', fontWeight: 900, cursor: 'pointer',
-              fontFamily: isAr ? "'Marhey', sans-serif" : "'Patrick Hand', cursive",
-              boxShadow: '0 5px 0 rgba(0,0,0,0.35)',
-            }}>{label}</button>
-          ))}
-          <button type="button" onClick={() => setTutorial(lang)} style={{
-            width: '100%', minHeight: 52, padding: '10px 18px',
-            background: '#fff4d6', color: '#28143f',
-            border: '2px solid #fff', borderRadius: 12,
-            fontSize: 17, fontWeight: 800, cursor: 'pointer',
-            fontFamily: isAr ? "'Marhey', sans-serif" : "'Patrick Hand', cursive",
-            boxShadow: '0 5px 0 rgba(0,0,0,0.35)',
-          }}>▶ {howToLabel}</button>
-        </div>
+        <section className="charades-entry-panel">
+          <h1 className="charades-plate charades-host-title">{view === 'main' ? t.charadesMode : action}</h1>
+          {view === 'main' && <>
+            <button type="button" className="charades-plate charades-end-turn" onClick={openCreateView}>{t.createRoom}</button>
+            <button type="button" className="charades-plate" onClick={() => setView('join')}>{t.joinRoom}</button>
+            <button type="button" className="charades-plate" onClick={() => setTutorial(lang)}>{howToLabel}</button>
+          </>}
+          {view === 'create' && <Form {...createForm}>
+            <form onSubmit={createForm.handleSubmit(onCreateSubmit)}>
+              <FormField control={createForm.control} name="hostName" render={({ field }) => (
+                <FormItem><FormLabel>{t.yourName}</FormLabel><FormControl>
+                  <Input {...field} maxLength={20} placeholder={t.namePlaceholder} />
+                </FormControl><FormMessage /></FormItem>
+              )} />
+              <button type="submit" className="charades-plate charades-end-turn" disabled={createRoomMutation.isPending}>
+                {createRoomMutation.isPending ? '…' : action}
+              </button>
+            </form>
+          </Form>}
+          {joining && <Form {...joinForm}>
+            <form onSubmit={joinForm.handleSubmit(onJoinSubmit)}>
+              <FormField control={joinForm.control} name="roomCode" render={({ field }) => (
+                <FormItem><FormLabel>{isAr ? 'رمز الغرفة' : 'Room code'}</FormLabel><FormControl>
+                  <Input {...field} dir="ltr" maxLength={5} autoCapitalize="characters" onChange={event => field.onChange(event.target.value.toUpperCase())} />
+                </FormControl><FormMessage /></FormItem>
+              )} />
+              <FormField control={joinForm.control} name="playerName" render={({ field }) => (
+                <FormItem><FormLabel>{t.yourName}</FormLabel><FormControl>
+                  <Input {...field} maxLength={20} placeholder={t.namePlaceholder} />
+                </FormControl><FormMessage /></FormItem>
+              )} />
+              <button type="submit" className="charades-plate charades-end-turn" disabled={joinRoomMutation.isPending}>
+                {joinRoomMutation.isPending ? '…' : action}
+              </button>
+            </form>
+          </Form>}
+          {view !== 'main' && <button type="button" className="charades-plate" onClick={() => setView('main')}>{t.back}</button>}
+        </section>
         {tutorialOverlay}
-      </div>
-    );
-  }
-
-  const CHARADES_TEXT: React.CSSProperties = {
-    color: '#000',
-    textShadow: '0.04em 0.04em 0px #fff',
-    WebkitTextStroke: '1px #ffffff',
-    paintOrder: 'stroke fill',
-    fontFamily: isAr ? "'Marhey', sans-serif" : "'Patrick Hand', cursive",
-  };
-
-  if (mode === 'charades' && view === 'create') {
-    return (
-      <div
-        style={{
-          position: 'fixed', inset: 0, overflow: 'hidden',
-          backgroundImage: `url(${charadesBgNew})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      >
-        {backToGamesLink}
-        {languageSwitcher}
-        {accessDialogOverlay}
-        <Form {...createForm}>
-          <form onSubmit={createForm.handleSubmit(onCreateSubmit)}>
-            {/* Label + input overlaid on big rectangle */}
-            <div
-              style={{
-                position: 'absolute',
-                top: '38%', left: '5%', width: '90%', height: '20%',
-                display: 'flex', flexDirection: 'column',
-                alignItems: 'center', justifyContent: 'center',
-                gap: 10, padding: '0 12px',
-              }}
-            >
-              <p
-                style={{
-                  ...CHARADES_TEXT,
-                  fontWeight: 800,
-                  fontSize: 'clamp(14px, 3.8vw, 18px)',
-                  textAlign: 'center',
-                }}
-              >
-                {t.yourName}
-              </p>
-              <FormField
-                control={createForm.control}
-                name="hostName"
-                render={({ field }) => (
-                  <FormItem style={{ width: '100%' }}>
-                    <FormControl>
-                      <Input
-                        placeholder={t.namePlaceholder}
-                        className="text-lg h-10 text-center"
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          borderBottom: '2px solid rgba(0,0,0,0.5)',
-                          borderRadius: 0,
-                          boxShadow: 'none',
-                          color: '#000',
-                          fontFamily: isAr ? "'Marhey', sans-serif" : "'Patrick Hand', cursive",
-                          fontWeight: 700,
-                        }}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            {/* Back — bottom left */}
-            <button
-              type="button"
-              onClick={() => setView('main')}
-              style={{
-                position: 'absolute', bottom: '10%', left: '5%',
-                background: 'transparent', border: 'none',
-                padding: '8px 20px', cursor: 'pointer',
-                ...CHARADES_TEXT, fontWeight: 700,
-                fontSize: 'clamp(12px, 3vw, 16px)',
-              }}
-            >
-              {t.back}
-            </button>
-
-            {/* Create Room — bottom right */}
-            <button
-              type="submit"
-              disabled={createRoomMutation.isPending}
-              style={{
-                position: 'absolute', bottom: '10%', right: '5%',
-                background: 'transparent', border: 'none',
-                padding: '8px 24px', cursor: 'pointer',
-                ...CHARADES_TEXT, fontWeight: 900,
-                fontSize: 'clamp(14px, 3.5vw, 18px)',
-              }}
-            >
-              {createRoomMutation.isPending ? '...' : t.createRoom}
-            </button>
-          </form>
-        </Form>
-      </div>
-    );
-  }
-
-  if (mode === 'charades' && view === 'join') {
-    return (
-      <div
-        style={{
-          position: 'fixed', inset: 0, overflow: 'hidden',
-          backgroundImage: `url(${charadesBgNew})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      >
-        {backToGamesLink}
-        {languageSwitcher}
-        {accessDialogOverlay}
-        <Form {...joinForm}>
-          <form onSubmit={joinForm.handleSubmit(onJoinSubmit)}>
-            {/* Two inputs overlaid on big rectangle */}
-            <div
-              style={{
-                position: 'absolute',
-                top: '36%', left: '5%', width: '90%', height: '24%',
-                display: 'flex', flexDirection: 'column',
-                alignItems: 'center', justifyContent: 'center',
-                gap: 10, padding: '0 12px',
-              }}
-            >
-              <FormField
-                control={joinForm.control}
-                name="roomCode"
-                render={({ field }) => (
-                  <FormItem style={{ width: '100%' }}>
-                    <FormControl>
-                      <Input
-                        placeholder="XXXXX"
-                        maxLength={5}
-                        className="text-xl h-10 text-center font-black tracking-widest uppercase"
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          borderBottom: '2px solid rgba(0,0,0,0.5)',
-                          borderRadius: 0,
-                          boxShadow: 'none',
-                          color: '#000',
-                          letterSpacing: '0.15em',
-                        }}
-                        {...field}
-                        onChange={e => field.onChange(e.target.value.toUpperCase())}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={joinForm.control}
-                name="playerName"
-                render={({ field }) => (
-                  <FormItem style={{ width: '100%' }}>
-                    <FormControl>
-                      <Input
-                        placeholder={t.namePlaceholder}
-                        className="text-lg h-10 text-center"
-                        style={{
-                          background: 'transparent',
-                          border: 'none',
-                          borderBottom: '2px solid rgba(0,0,0,0.5)',
-                          borderRadius: 0,
-                          boxShadow: 'none',
-                          color: '#000',
-                          fontFamily: isAr ? "'Marhey', sans-serif" : "'Patrick Hand', cursive",
-                          fontWeight: 700,
-                        }}
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            {/* Back — bottom left */}
-            <button
-              type="button"
-              onClick={() => setView('main')}
-              style={{
-                position: 'absolute', bottom: '10%', left: '5%',
-                background: 'transparent', border: 'none',
-                padding: '8px 20px', cursor: 'pointer',
-                ...CHARADES_TEXT, fontWeight: 700,
-                fontSize: 'clamp(12px, 3vw, 16px)',
-              }}
-            >
-              {t.back}
-            </button>
-
-            {/* Join Room — bottom right */}
-            <button
-              type="submit"
-              disabled={joinRoomMutation.isPending}
-              style={{
-                position: 'absolute', bottom: '10%', right: '5%',
-                background: 'transparent', border: 'none',
-                padding: '8px 24px', cursor: 'pointer',
-                ...CHARADES_TEXT, fontWeight: 900,
-                fontSize: 'clamp(14px, 3.5vw, 18px)',
-              }}
-            >
-              {joinRoomMutation.isPending ? '...' : t.joinRoom}
-            </button>
-          </form>
-        </Form>
-      </div>
+      </main>
     );
   }
 

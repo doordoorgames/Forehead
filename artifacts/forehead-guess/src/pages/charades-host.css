@@ -127,3 +127,157 @@
   font-style: italic;
   text-transform: uppercase;
 }
+
+.charades-playbook {
+  --ink: #100c18;
+  --ivory: #fff6df;
+  --yellow: #ffcc10;
+  font-family: system-ui, sans-serif;
+  color: white;
+}
+
+.charades-playbook:dir(ltr) .charades-plate {
+  font-style: italic;
+  text-transform: uppercase;
+}
+
+.charades-entry {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background-size: cover;
+  background-position: center;
+  padding: 96px 24px 36px;
+}
+
+.charades-entry-panel,
+.charades-entry-panel form {
+  display: grid;
+  gap: 18px;
+  width: 100%;
+}
+
+.charades-entry-panel {
+  max-width: 29rem;
+  padding: 24px;
+  background: #171023f2;
+  border: 3px solid var(--ink);
+  box-shadow: 7px 8px var(--ink);
+}
+
+.charades-entry-panel h1 {
+  text-align: center;
+  font-size: clamp(1.25rem, 5vw, 2rem);
+  font-weight: 950;
+}
+
+.charades-entry-panel button {
+  min-height: 48px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.charades-entry-panel input {
+  min-height: 48px;
+  background: var(--ivory);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  font-size: 1rem;
+}
+
+.charades-entry-panel button:disabled {
+  opacity: .7;
+  cursor: wait;
+}
+
+.charades-entry-panel :is(button,input):focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+.charades-stage,
+.charades-lobby {
+  overflow-wrap: anywhere;
+}
+
+.charades-stage :is(p,h1,span):not(svg *),
+.charades-lobby :is(p,span,li) {
+  font-family: inherit !important;
+  color: white !important;
+  text-shadow: 2px 2px var(--ink) !important;
+}
+
+.charades-stage > :is(div,p,span):not(:has(svg)),
+.charades-lobby > :is(div,p) {
+  background: #171023ed;
+  padding: 12px 18px;
+  border-inline-start: 4px solid var(--yellow);
+  box-shadow: 4px 5px var(--ink);
+}
+
+.charades-stage > button,
+.charades-lobby button:not([aria-label]) {
+  background: var(--yellow) !important;
+  border: 3px solid var(--ink) !important;
+  color: var(--ink) !important;
+  font-family: inherit !important;
+  text-shadow: none !important;
+  box-shadow: 4px 5px var(--ink);
+}
+
+.charades-host > h1 {
+  align-self: center;
+  margin: 0;
+  font-weight: 950;
+}
+
+@media (min-width: 800px) {
+  .charades-playbook .charades-host {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+    align-content: center;
+    align-items: center;
+    max-width: 70rem;
+    column-gap: 48px;
+    padding-inline: 44px;
+  }
+
+  .charades-host > h1 { grid-column: 1; grid-row: 1; justify-self: start; font-size: 1.65rem; }
+  .charades-host-players { grid-column: 1; grid-row: 2; }
+  .charades-host-clock {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    background: #bd294f;
+    border: 4px solid var(--ink);
+    box-shadow: 8px 9px var(--ink);
+    transform: skewX(-9deg);
+    padding: 18px;
+  }
+  .charades-host-clock > * { transform: skewX(9deg); }
+  .charades-host-clock svg { visibility: hidden; }
+  .charades-host-clock .tabular-nums { font-size: 5rem; }
+  .charades-host-actions { grid-column: 1 / -1; margin-block-start: 12px; }
+  .charades-host-actions, .charades-secondary-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .charades-secondary-actions { display: contents; }
+  .charades-host-actions .charades-end-turn { grid-column: 2; grid-row: 1; }
+  .charades-secondary-actions button:first-child { grid-column: 1; grid-row: 1; }
+  .charades-secondary-actions button:last-child { grid-column: 3; grid-row: 1; }
+}
+
+.charades-stage > div:not(:has(svg)):not(:has(div)) {
+  background: var(--ivory);
+  color: var(--ink);
+  border: 3px solid var(--ink);
+}
+
+.charades-stage > div:not(:has(svg)):not(:has(div)) :is(p,span) {
+  color: var(--ink) !important;
+  text-shadow: none !important;
+}
+
+.charades-lobby > div { max-width: 100%; }
+.charades-lobby li { gap: 12px; }

@@ -10,7 +10,6 @@ import { CHARADES_LOBBY_TEXT, CHARADES_LOBBY_BOX_SHADOW } from '@/lib/charades-l
 // ─── CHARADES COLOR PALETTE ───────────────────────────────────────────────────
 const ORANGE = '#d4540a';      // burnt orange
 const PINK   = '#e84d7a';      // warm pink
-const RED    = '#e84d7a';      // alias for time-sensitive states → warm pink
 
 // Sharp white text shadow — no blur, no glow
 const SHARP = '0.04em 0.04em 0px #fff';
@@ -25,7 +24,7 @@ function HourglassTimer({ seconds, total = TURN_DURATION, host = false }: { seco
   const progress = seconds / total;
   const dashOffset = circ * (1 - progress);
 
-  const arcColor = seconds <= 10 ? RED : host ? '#ff6858' : ORANGE;
+  const arcColor = '#ff6858';
   const isUrgent = seconds <= 10;
 
   return (
@@ -128,14 +127,12 @@ export default function CharadesRoom({ code, playerId, roomState, socket, onGoHo
 
   return (
     <div
-      className="min-h-[100dvh] flex flex-col relative overflow-hidden"
+      className="charades-playbook min-h-[100dvh] flex flex-col relative overflow-hidden"
       dir={isAr ? 'rtl' : 'ltr'}
       style={{
         backgroundImage: `url(${charadesBg})`,
         backgroundSize: 'cover',
         backgroundPosition: 'center top',
-        WebkitTextStroke: status === 'waiting' ? 0 : '1px #ffffff',
-        paintOrder: 'stroke fill',
       }}
     >
 
@@ -199,7 +196,7 @@ function CharadesLobbyView({
   };
 
   return (
-    <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-6 gap-5 max-w-lg mx-auto w-full" style={CHARADES_LOBBY_TEXT}>
+    <div className="charades-lobby relative z-10 flex-1 flex flex-col items-center justify-center p-6 gap-5 max-w-lg mx-auto w-full" style={CHARADES_LOBBY_TEXT}>
       {/* Title */}
       <p
         className="text-lg font-black uppercase tracking-widest"
@@ -438,7 +435,7 @@ function PerformerView({ word, wordNumber, totalWords, timeLeft, timesUp, t, fon
   t: any; fontStyle: object;
 }) {
   return (
-    <div className="relative z-10 flex-1 flex flex-col items-center justify-center gap-5 p-6 text-center select-none">
+    <div className="charades-stage relative z-10 flex-1 flex flex-col items-center justify-center gap-5 p-6 text-center select-none">
       {/* Word counter */}
       <span
         className="text-xs font-black uppercase tracking-widest"
@@ -465,7 +462,7 @@ function PerformerView({ word, wordNumber, totalWords, timeLeft, timesUp, t, fon
 
       {/* Timer */}
       {!timesUp ? (
-        <HourglassTimer seconds={timeLeft} />
+        <HourglassTimer seconds={timeLeft} host />
       ) : (
         <p
           className="text-4xl font-black"
@@ -509,10 +506,10 @@ function HostGameView({
 }) {
   return (
     <div className="charades-host relative z-10 flex-1 flex flex-col justify-center w-full mx-auto text-center">
-      <div className="charades-host-clock">
         <h1 className="charades-plate charades-host-title">
           {isPerformer ? t.charadesYourTurn : t.charadesAdminLabel}
         </h1>
+      <div className="charades-host-clock">
         {timesUp ? (
           <p className="charades-time-up">{t.charadesTimesUp}</p>
         ) : (
@@ -566,7 +563,7 @@ function SpectatorView({ performerName, wordNumber, totalWords, timeLeft, timesU
   const watchingTitle = (t.charadesWatchingTitle as string).replace('{name}', performerName);
 
   return (
-    <div className="relative z-10 flex-1 flex flex-col items-center justify-center p-6 text-center gap-5">
+    <div className="charades-stage relative z-10 flex-1 flex flex-col items-center justify-center p-6 text-center gap-5">
       {/* Word counter */}
       <span
         className="text-xs font-black uppercase tracking-widest"
@@ -598,7 +595,7 @@ function SpectatorView({ performerName, wordNumber, totalWords, timeLeft, timesU
 
       {/* Timer */}
       {!timesUp ? (
-        <HourglassTimer seconds={timeLeft} />
+        <HourglassTimer seconds={timeLeft} host />
       ) : (
         <p
           className="text-3xl font-black"
@@ -620,7 +617,7 @@ function CharadesFinishedView({ onGoHome, t, fontStyle }: { onGoHome: () => void
   }, [onGoHome]);
 
   return (
-    <div className="relative z-10 flex-1 flex flex-col items-center justify-center gap-6 p-6 text-center">
+    <div className="charades-stage relative z-10 flex-1 flex flex-col items-center justify-center gap-6 p-6 text-center">
       <h1
         className="font-black"
         style={{

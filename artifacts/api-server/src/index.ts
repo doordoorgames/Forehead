@@ -19,6 +19,9 @@ if (Number.isNaN(port) || port <= 0) {
 }
 
 async function startServer() {
+  if ((process.env.SESSION_SECRET?.length ?? 0) < 32) {
+    throw new Error("SESSION_SECRET must have at least 32 characters");
+  }
   const attempts = Number(process.env.DB_STARTUP_ATTEMPTS ?? 12);
   for (let attempt = 1; ; attempt += 1) {
     try {

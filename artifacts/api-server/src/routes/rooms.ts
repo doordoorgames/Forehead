@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+import { issuePlayerSession, playerSessionSecret } from "../lib/player-session";
 import { Router } from "express";
 import { db } from "@workspace/db";
 import { roomsTable, playersTable, categoriesTable } from "@workspace/db";
@@ -54,6 +56,7 @@ router.post("/rooms", async (req, res) => {
     return;
   }
 
+  playerSessionSecret();
   let code = generateRoomCode();
   // Ensure unique code
   let existing = await db.query.roomsTable.findFirst({ where: eq(roomsTable.code, code) });
@@ -73,16 +76,23 @@ router.post("/rooms", async (req, res) => {
     roundCount: body.data.roundCount ?? 1,
   }).returning();
 
+  const generation = randomUUID();
   const [player] = await db.insert(playersTable).values({
     roomId: room.id,
     name: body.data.hostName,
     isHost: true,
+    sessionToken: generation,
     score: 0,
     connected: true,
   }).returning();
 
   const result = await getRoomWithPlayers(room.id);
-  res.status(201).json({ ...result, hostPlayerId: player.id });
+  if (!result) {
+    res.status(404).json({ error: "Room not found" });
+    return;
+  }
+  res.set("Cache-Control", "no-store");
+  res.status(201).json({ ...result, hostPlayerId: player.id, playerSession: issuePlayerSession(result.code, player.id, generation) });
 });
 
 // GET /api/rooms/:code
@@ -129,19 +139,24 @@ router.post("/rooms/:code/join", async (req, res) => {
     return;
   }
 
+  playerSessionSecret();
+  const guestGeneration = randomUUID();
   const [player] = await db.insert(playersTable).values({
     roomId: room.id,
     name: body.data.playerName,
+    sessionToken: guestGeneration,
     isHost: false,
     score: 0,
     connected: true,
   }).returning();
 
   const result = await getRoomWithPlayers(room.id);
+  res.set("Cache-Control", "no-store");
   res.json({
     room: result,
     playerId: player.id,
     playerName: player.name,
+    playerSession: issuePlayerSession(room.code, player.id, guestGeneration),
   });
 });
 

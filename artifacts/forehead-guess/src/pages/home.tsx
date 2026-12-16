@@ -120,7 +120,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
       if (!response.ok) throw new Error('Account verification failed');
       const account = await response.json() as HostAccess;
       const active = !!account.activeSessionEndsAt && new Date(account.activeSessionEndsAt).getTime() > Date.now();
-      if (account.role === 'host' && (mode === 'forehead' || mode === 'character') &&
+      if (account.role === 'host' && (mode === 'forehead' || mode === 'character' || mode === 'charades') &&
           ((account.tokenBalance ?? 0) > 0 || account.tokenGames?.includes(mode))) return true;
       if (account.role === 'host' && (account.permanentTestAccess === true || active || (account.remainingMinutes ?? 0) > 0)) return true;
       if (account.role !== 'host') {

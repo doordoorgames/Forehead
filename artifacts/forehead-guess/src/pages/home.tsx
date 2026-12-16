@@ -97,7 +97,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
   }, [tutorial]);
 
   const requestCreateAccess = async () => {
-    type HostAccess = { permanentTestAccess?: boolean; role?: string; remainingMinutes?: number; activeSessionEndsAt?: string | null };
+    type HostAccess = { tokenBalance?: number; tokenGames?: string[]; permanentTestAccess?: boolean; role?: string; remainingMinutes?: number; activeSessionEndsAt?: string | null };
     const apiOrigin = "https://dordorgames-production.up.railway.app";
     try {
       let response = await fetch(`${apiOrigin}/api/auth/me`, { credentials: 'include', headers: { Accept: 'application/json' } });
@@ -120,6 +120,8 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
       if (!response.ok) throw new Error('Account verification failed');
       const account = await response.json() as HostAccess;
       const active = !!account.activeSessionEndsAt && new Date(account.activeSessionEndsAt).getTime() > Date.now();
+      if (account.role === 'host' && (mode === 'forehead' || mode === 'character') &&
+          ((account.tokenBalance ?? 0) > 0 || account.tokenGames?.includes(mode))) return true;
       if (account.role === 'host' && (account.permanentTestAccess === true || active || (account.remainingMinutes ?? 0) > 0)) return true;
       if (account.role !== 'host') {
         const message = lang === 'ar'
@@ -162,6 +164,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
           const host = data.players.find(p => p.isHost);
           try {
             if (host) {
+              sessionStorage.setItem(`fg_metered_${data.code}`, 'tokenRoom' in data && data.tokenRoom === true ? '1' : '0');
               sessionStorage.setItem(`fg_playerId_${data.code}`, String(host.id));
               sessionStorage.setItem(`fg_playerName_${data.code}`, host.name);
               sessionStorage.setItem(`fg_roomMode_${data.code}`, mode);

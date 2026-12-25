@@ -49,6 +49,8 @@ type AccessDialogState = {
   resolve: (confirmed: boolean) => void;
 };
 
+const Bracket = ({ children, dark }: { children: string; dark?: boolean }) => <small style={{ color: dark ? '#c2186b' : '#ffc2e4', fontSize: '0.72em' }}>({children})</small>;
+
 export default function Home({ mode }: { mode: 'forehead' | 'character' | 'charades' | 'dykm' }) {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
@@ -163,10 +165,10 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
       }
       if (response.status === 401 || response.status === 403) {
         const message = lang === 'ar'
-          ? 'استخدم الرموز لاستضافة لعبة.\n\nينضم أصدقاؤك مجاناً باستخدام رمز الغرفة.'
-          : 'Use tokens to host a game.\n\nYour friends join for free using your room code.';
+          ? 'استخدم الرموز للعب.\n\nينضم أصدقاؤك مجاناً باستخدام رمز الغرفة.'
+          : 'Use tokens to play.\n\nYour friends join for free using your room code.';
         if (await askForAccess({
-          title: lang === 'ar' ? 'سجّل الدخول لاستضافة لعبة' : 'Sign in to host a game',
+          title: lang === 'ar' ? 'سجّل الدخول لإنشاء غرفة' : 'Sign in to create a room',
           message,
           confirmText: lang === 'ar' ? 'أنشئ حساباً / سجّل الدخول' : 'Create Account / Log In',
           cancelText: lang === 'ar' ? 'ربما لاحقاً' : 'Maybe Later',
@@ -181,21 +183,21 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
       if (account.role === 'host' && (account.permanentTestAccess === true || active || (account.remainingMinutes ?? 0) > 0)) return true;
       if (account.role !== 'host') {
         const message = lang === 'ar'
-          ? 'استخدم الرموز لاستضافة لعبة.\n\nينضم أصدقاؤك مجاناً باستخدام رمز الغرفة.'
-          : 'Use tokens to host a game.\n\nYour friends join for free using your room code.';
+          ? 'استخدم الرموز للعب.\n\nينضم أصدقاؤك مجاناً باستخدام رمز الغرفة.'
+          : 'Use tokens to play.\n\nYour friends join for free using your room code.';
         if (await askForAccess({
-          title: lang === 'ar' ? 'سجّل الدخول لاستضافة لعبة' : 'Sign in to host a game',
+          title: lang === 'ar' ? 'سجّل الدخول لإنشاء غرفة' : 'Sign in to create a room',
           message,
           confirmText: lang === 'ar' ? 'أنشئ حساباً / سجّل الدخول' : 'Create Account / Log In',
           cancelText: lang === 'ar' ? 'ربما لاحقاً' : 'Maybe Later',
         })) window.location.assign(`https://www.dordor.games/account?returnTo=${encodeURIComponent(window.location.href)}`);
         return false;
       }
-      const message = lang === 'ar' ? 'اشترِ رموزًا وابدأ اللعب. ينضم أصدقاؤك مجانًا برمز الغرفة.' : 'Buy tokens and start playing. Friends join for free with a room code.';
+      const message = lang === 'ar' ? 'اشترِ رموزًا للعب. ينضم أصدقاؤك مجانًا برمز الغرفة.' : 'Buy tokens to play. Friends join for free with a room code.';
       if (await askForAccess({
         title: lang === 'ar' ? 'تحتاج إلى رموز' : 'Tokens needed',
         message,
-        confirmText: lang === 'ar' ? 'شراء رموز' : 'Buy tokens',
+        confirmText: lang === 'ar' ? 'اشترِ رموز' : 'Buy tokens',
         cancelText: lang === 'ar' ? 'ربما لاحقاً' : 'Maybe Later',
       })) window.location.assign('https://www.dordor.games/pricing');
       return false;
@@ -274,7 +276,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
   const backToGamesLink = (
     <a
       href="https://www.dordor.games/"
-      aria-label="Back to Home"
+      aria-label={t.back}
       style={{
         position: 'fixed', top: 'max(14px, env(safe-area-inset-top))', left: 16, zIndex: 60,
         display: 'inline-flex', alignItems: 'center', gap: 6,
@@ -285,7 +287,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
         boxShadow: '0 4px 16px rgba(0,0,0,0.28)', backdropFilter: 'blur(8px)',
       }}
     >
-      <span aria-hidden="true">←</span> Back to Home
+      <span aria-hidden="true">←</span> {t.back}
     </a>
   );
   const languageSwitcher = (
@@ -376,8 +378,8 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
         <section className="charades-entry-panel">
           <h1 className="charades-plate charades-host-title">{view === 'main' ? t.charadesMode : action}</h1>
           {view === 'main' && <>
-            <button type="button" className="charades-plate charades-end-turn" onClick={openCreateView}>{t.createRoom}</button>
-            <button type="button" className="charades-plate" onClick={() => setView('join')}>{t.joinRoom}</button>
+            <button type="button" className="charades-plate charades-end-turn" onClick={openCreateView}>{t.createRoom} <Bracket dark>{isAr ? 'كمضيف' : 'as admin'}</Bracket></button>
+            <button type="button" className="charades-plate" onClick={() => setView('join')}>{t.joinRoom} <Bracket dark>{isAr ? 'كضيف' : 'as guest'}</Bracket></button>
             <button type="button" className="charades-plate" onClick={() => setTutorial(lang)}>{howToLabel}</button>
           </>}
           {view === 'create' && <Form {...createForm}>
@@ -586,7 +588,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   }}
                   onClick={openCreateView}
                 >
-                  {t.createRoom}
+                  {t.createRoom} <Bracket>{isAr ? 'كمضيف' : 'as admin'}</Bracket>
                 </button>
                 <button
                   className="w-full text-xl h-16 font-black tracking-wide transition-transform active:scale-95"
@@ -603,7 +605,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   }}
                   onClick={() => setView('join')}
                 >
-                  {t.joinRoom}
+                  {t.joinRoom} <Bracket dark>{isAr ? 'كضيف' : 'as guest'}</Bracket>
                 </button>
               </>
             ) : mode === 'character' ? (
@@ -621,7 +623,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   }}
                   onClick={openCreateView}
                 >
-                  {t.createRoom}
+                  {t.createRoom} <Bracket>{isAr ? 'كمضيف' : 'as admin'}</Bracket>
                 </button>
                 <button
                   className="w-full text-xl h-16 font-black tracking-wide transition-transform active:scale-95"
@@ -636,7 +638,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   }}
                   onClick={() => setView('join')}
                 >
-                  {t.joinRoom}
+                  {t.joinRoom} <Bracket dark>{isAr ? 'كضيف' : 'as guest'}</Bracket>
                 </button>
                 <button
                   type="button"
@@ -667,7 +669,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   }}
                   onClick={openCreateView}
                 >
-                  {t.createRoom}
+                  {t.createRoom} <Bracket>{isAr ? 'كمضيف' : 'as admin'}</Bracket>
                 </button>
                 <button
                   className="w-full text-xl h-16 font-black tracking-wide transition-transform active:scale-95"
@@ -683,7 +685,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   }}
                   onClick={() => setView('join')}
                 >
-                  {t.joinRoom}
+                  {t.joinRoom} <Bracket dark>{isAr ? 'كضيف' : 'as guest'}</Bracket>
                 </button>
                 <button
                   type="button"
@@ -706,7 +708,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   style={isAr ? { fontFamily: "'Changa', sans-serif", fontWeight: 700 } : {}}
                   onClick={openCreateView}
                 >
-                  {t.createRoom}
+                  {t.createRoom} <Bracket>{isAr ? 'كمضيف' : 'as admin'}</Bracket>
                 </Button>
                 <Button
                   size="lg"
@@ -715,7 +717,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   style={isAr ? { fontFamily: "'Changa', sans-serif", fontWeight: 700 } : {}}
                   onClick={() => setView('join')}
                 >
-                  {t.joinRoom}
+                  {t.joinRoom} <Bracket dark>{isAr ? 'كضيف' : 'as guest'}</Bracket>
                 </Button>
               </>
             )}

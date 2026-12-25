@@ -105,7 +105,7 @@ export default function Room() {
       display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
     }}>
       <span style={{ display: 'inline-block', width: 12, height: 12, borderRadius: '50%', background: '#facc15', animation: 'pulse 1s infinite' }} />
-      {lang === 'ar' ? 'المضيف يعيد الاتصال…' : 'Host reconnecting…'}
+      {lang === 'ar' ? 'المضيف يعيد الاتصال…' : 'Admin reconnecting…'}
     </div>
   ) : null;
 

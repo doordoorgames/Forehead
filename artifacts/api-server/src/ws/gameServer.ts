@@ -547,6 +547,26 @@ async function handleMessage(ws: WebSocket, client: WsClient, raw: string) {
 
   if (!client.roomCode) return;
 
+  // ── LOBBY: HOST REMOVES A PLAYER ─────────────────────────────────────────
+  if (type === "kickPlayer") {
+    const { roomCode, targetPlayerId } = payload as { roomCode: string; targetPlayerId: number };
+    const room = await db.query.roomsTable.findFirst({ where: eq(roomsTable.code, roomCode) });
+    if (!room || room.status !== "waiting") return;
+    const host = await db.query.playersTable.findFirst({
+      where: and(eq(playersTable.roomId, room.id), eq(playersTable.isHost, true)),
+    });
+    if (host?.id !== client.playerId || Number(targetPlayerId) === host.id) return;
+    await db.delete(playersTable).where(and(eq(playersTable.id, Number(targetPlayerId)), eq(playersTable.roomId, room.id)));
+    for (const [ws2, c] of clients.entries()) {
+      if (c.roomCode !== roomCode || c.playerId !== Number(targetPlayerId)) continue;
+      c.roomCode = null;
+      c.playerId = null;
+      sendTo(ws2, { type: "kicked", payload: {} });
+    }
+    broadcast(roomCode, { type: "roomUpdate", payload: await getRoomState(roomCode) });
+    return;
+  }
+
   // ── FOREHEAD: SET CATEGORY ────────────────────────────────────────────────
   if (type === "setCategory") {
     const { roomCode, kkCategoryId, supabaseCategory } = payload as {

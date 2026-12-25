@@ -4,6 +4,8 @@ import { Button } from '@/components/ui/button';
 import { useLang } from '@/context/LanguageContext';
 import { RoomState, CharacterState } from '@/hooks/useGameSocket';
 import RoomJoinQR from '@/components/RoomJoinQR';
+import PartyPlayers from '@/components/PartyPlayers';
+import { useParty } from '@/lib/party';
 
 interface CharacterRoomProps {
   code: string;
@@ -12,6 +14,7 @@ interface CharacterRoomProps {
   socket: {
     error: string | null;
     characterState: CharacterState | null;
+    kickPlayer: (playerId: number) => void;
     gtcStart: () => void;
     gtcNextHint: () => void;
     gtcRevealAnswer: () => void;
@@ -134,6 +137,7 @@ export default function CharacterRoom({ code, playerId, roomState, socket, onGoH
           playerId={playerId}
           roomState={roomState}
           onStart={socket.gtcStart}
+          onKick={socket.kickPlayer}
           onGoHome={onGoHome}
           fontStyle={fontStyle}
           t={t}
@@ -167,23 +171,26 @@ export default function CharacterRoom({ code, playerId, roomState, socket, onGoH
 // ─── LOBBY ─────────────────────────────────────────────────────────────────────
 
 function CharacterLobbyView({
-  roomCode, playerId, roomState, onStart, onGoHome, fontStyle, t,
+  roomCode, playerId, roomState, onStart, onKick, onGoHome, fontStyle, t,
 }: {
   roomCode: string;
   playerId: number;
   roomState: RoomState;
   onStart: () => void;
+  onKick: (playerId: number) => void;
   onGoHome: () => void;
   fontStyle: object;
   t: any;
 }) {
+  const party = useParty();
   const [copied, setCopied] = useState(false);
   const players = roomState.players;
   const isHost = players.find(p => p.id === playerId)?.isHost ?? false;
   const connected = players.filter(p => p.connected);
+  const canStart = connected.length >= 2 && (!party || party.ready());
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(roomCode);
+    navigator.clipboard.writeText(party?.code ?? roomCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -213,7 +220,7 @@ function CharacterLobbyView({
             className="text-6xl font-black tracking-widest"
             style={{ color: '#39d5ff', textShadow: '0 0 16px rgba(57,213,255,0.8)' }}
           >
-            {roomCode}
+            {party?.code ?? roomCode}
           </span>
           <button
             onClick={handleCopy}
@@ -235,7 +242,7 @@ function CharacterLobbyView({
           <Users className="w-5 h-5 text-[#39d5ff]" />
           <span className="font-bold text-lg text-white" style={fontStyle}>{t.players} ({connected.length})</span>
         </div>
-        <ul className="divide-y divide-white/10">
+        {party ? <PartyPlayers roomState={roomState} onKick={onKick} style={fontStyle} /> : <ul className="divide-y divide-white/10">
           {players.map(p => (
             <li key={p.id} className="flex items-center justify-between px-4 py-3">
               <span
@@ -254,7 +261,7 @@ function CharacterLobbyView({
               )}
             </li>
           ))}
-        </ul>
+        </ul>}
       </div>
 
       {isHost ? (
@@ -268,13 +275,13 @@ function CharacterLobbyView({
               boxShadow: '0 0 24px rgba(57,213,255,0.5)',
               ...fontStyle,
             }}
-            disabled={connected.length < 2}
+            disabled={!canStart}
             onClick={onStart}
           >
             {t.startGame}
           </Button>
-          {connected.length < 2 && (
-            <p className="text-center text-white/60 font-medium" style={fontStyle}>{t.need2Players}</p>
+          {!canStart && (
+            <p className="text-center text-white/60 font-medium" style={fontStyle}>{connected.length < 2 ? t.need2Players : party?.waitingText()}</p>
           )}
         </div>
       ) : (

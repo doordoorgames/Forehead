@@ -267,6 +267,10 @@ export function useGameSocket(roomCode: string, playerId: number | null, playerN
     } finally { requesting.current = false; }
   }, [roomCode]);
 
+  const kickPlayer = useCallback((targetPlayerId: number) => {
+    sendMessage('kickPlayer', { roomCode, targetPlayerId });
+  }, [roomCode, sendMessage]);
+
   // ── Forehead game actions ─────────────────────────────────────────────────
   const setCategory = useCallback((categoryName: string, kkCategoryId: number) => {
     sendMessage('setCategory', { roomCode, kkCategoryId, supabaseCategory: categoryName });
@@ -389,6 +393,7 @@ export function useGameSocket(roomCode: string, playerId: number | null, playerN
 
   return {
     ...state,
+    kickPlayer,
     setCategory,
     startGame,
     endRound,

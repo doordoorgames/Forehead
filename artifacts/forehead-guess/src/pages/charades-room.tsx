@@ -5,6 +5,8 @@ import { useLang } from '@/context/LanguageContext';
 import charadesBg from '@assets/125A4A6F-F984-4E1F-896A-FB167CA28D94_1782571007086.png';
 import type { RoomState } from '@/hooks/useGameSocket';
 import RoomJoinQR from '@/components/RoomJoinQR';
+import PartyPlayers from '@/components/PartyPlayers';
+import { useParty } from '@/lib/party';
 import { CHARADES_LOBBY_TEXT, CHARADES_LOBBY_BOX_SHADOW } from '@/lib/charades-lobby-style';
 
 // ─── CHARADES COLOR PALETTE ───────────────────────────────────────────────────
@@ -109,6 +111,7 @@ interface CharadesRoomProps {
     roomState: RoomState | null;
     charadesState: any;
     error: string | null;
+    kickPlayer: (playerId: number) => void;
     charadesStart: () => void;
     charadesNext: () => void;
     charadesEndGame: () => void;
@@ -148,6 +151,7 @@ export default function CharadesRoom({ code, playerId, roomState, socket, onGoHo
           playerId={playerId}
           roomState={roomState}
           onStart={socket.charadesStart}
+          onKick={socket.kickPlayer}
           t={t}
         />
       )}
@@ -175,22 +179,24 @@ export default function CharadesRoom({ code, playerId, roomState, socket, onGoHo
 // ─── LOBBY VIEW ───────────────────────────────────────────────────────────────
 
 function CharadesLobbyView({
-  roomCode, playerId, roomState, onStart, t,
+  roomCode, playerId, roomState, onStart, onKick, t,
 }: {
   roomCode: string;
   playerId: number;
   roomState: RoomState;
   onStart: () => void;
+  onKick: (playerId: number) => void;
   t: any;
 }) {
+  const party = useParty();
   const [copied, setCopied] = useState(false);
   const players = roomState.players;
   const isHost = players.find(p => p.id === playerId)?.isHost ?? false;
   const connected = players.filter(p => p.connected);
-  const canStart = connected.length >= 2;
+  const canStart = connected.length >= 2 && (!party || party.ready());
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(roomCode);
+    navigator.clipboard.writeText(party?.code ?? roomCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -218,7 +224,7 @@ function CharadesLobbyView({
             className="text-5xl font-black tracking-widest leading-none"
             style={CHARADES_LOBBY_TEXT}
           >
-            {roomCode}
+            {party?.code ?? roomCode}
           </span>
           <button
             onClick={handleCopy}
@@ -240,7 +246,7 @@ function CharadesLobbyView({
         >
           {t.players} ({connected.length})
         </p>
-        <ul className="flex flex-col gap-1">
+        {party ? <PartyPlayers roomState={roomState} onKick={onKick} style={CHARADES_LOBBY_TEXT} /> : <ul className="flex flex-col gap-1">
           {players.map(p => (
             <li key={p.id} className="flex items-center justify-between px-3 py-1.5" style={{ boxShadow: CHARADES_LOBBY_BOX_SHADOW }}>
               <span
@@ -267,7 +273,7 @@ function CharadesLobbyView({
               )}
             </li>
           ))}
-        </ul>
+        </ul>}
       </div>
 
       {isHost ? (
@@ -293,7 +299,7 @@ function CharadesLobbyView({
               className="text-center text-base"
               style={CHARADES_LOBBY_TEXT}
             >
-              {t.charadesNeedPlayers}
+              {connected.length < 2 ? t.charadesNeedPlayers : party?.waitingText()}
             </p>
           )}
         </div>

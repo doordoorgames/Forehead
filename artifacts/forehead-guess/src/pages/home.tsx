@@ -49,7 +49,7 @@ type AccessDialogState = {
   resolve: (confirmed: boolean) => void;
 };
 
-const Bracket = ({ children, dark }: { children: string; dark?: boolean }) => <small style={{ color: dark ? '#c2186b' : '#ffc2e4', fontSize: '0.72em' }}>({children})</small>;
+const Bracket = ({ children }: { children: string }) => <small style={{ color: '#140b52', textShadow: 'none', fontSize: '0.72em' }}>({children})</small>;
 
 export default function Home({ mode }: { mode: 'forehead' | 'character' | 'charades' | 'dykm' }) {
   const [, setLocation] = useLocation();
@@ -378,8 +378,8 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
         <section className="charades-entry-panel">
           <h1 className="charades-plate charades-host-title">{view === 'main' ? t.charadesMode : action}</h1>
           {view === 'main' && <>
-            <button type="button" className="charades-plate charades-end-turn" onClick={openCreateView}>{t.createRoom} <Bracket dark>{isAr ? 'كمضيف' : 'as admin'}</Bracket></button>
-            <button type="button" className="charades-plate" onClick={() => setView('join')}>{t.joinRoom} <Bracket dark>{isAr ? 'كضيف' : 'as guest'}</Bracket></button>
+            <button type="button" className="charades-plate charades-end-turn" onClick={openCreateView}>{t.createRoom} <Bracket>{isAr ? 'كمضيف' : 'as admin'}</Bracket></button>
+            <button type="button" className="charades-plate" onClick={() => setView('join')}>{t.joinRoom} <Bracket>{isAr ? 'كضيف' : 'as guest'}</Bracket></button>
             <button type="button" className="charades-plate" onClick={() => setTutorial(lang)}>{howToLabel}</button>
           </>}
           {view === 'create' && <Form {...createForm}>
@@ -605,7 +605,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   }}
                   onClick={() => setView('join')}
                 >
-                  {t.joinRoom} <Bracket dark>{isAr ? 'كضيف' : 'as guest'}</Bracket>
+                  {t.joinRoom} <Bracket>{isAr ? 'كضيف' : 'as guest'}</Bracket>
                 </button>
               </>
             ) : mode === 'character' ? (
@@ -638,7 +638,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   }}
                   onClick={() => setView('join')}
                 >
-                  {t.joinRoom} <Bracket dark>{isAr ? 'كضيف' : 'as guest'}</Bracket>
+                  {t.joinRoom} <Bracket>{isAr ? 'كضيف' : 'as guest'}</Bracket>
                 </button>
                 <button
                   type="button"
@@ -685,7 +685,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   }}
                   onClick={() => setView('join')}
                 >
-                  {t.joinRoom} <Bracket dark>{isAr ? 'كضيف' : 'as guest'}</Bracket>
+                  {t.joinRoom} <Bracket>{isAr ? 'كضيف' : 'as guest'}</Bracket>
                 </button>
                 <button
                   type="button"
@@ -717,7 +717,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   style={isAr ? { fontFamily: "'Changa', sans-serif", fontWeight: 700 } : {}}
                   onClick={() => setView('join')}
                 >
-                  {t.joinRoom} <Bracket dark>{isAr ? 'كضيف' : 'as guest'}</Bracket>
+                  {t.joinRoom} <Bracket>{isAr ? 'كضيف' : 'as guest'}</Bracket>
                 </Button>
               </>
             )}

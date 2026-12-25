@@ -6,23 +6,23 @@ export const translations = {
     appTitle2: 'Guess',
     tagline: 'The ultimate party game!',
 
-    createRoom: 'Start a Game',
-    joinRoom: 'Join Room',
+    createRoom: 'Create a room',
+    joinRoom: 'Join a room',
     adminPanel: 'Admin Panel',
 
-    createRoomTitle: 'Create Room',
-    createRoomDesc: 'Enter your name to start hosting.',
+    createRoomTitle: 'Create a room',
+    createRoomDesc: 'Enter your name to create a room.',
     yourName: 'Your Name',
     namePlaceholder: 'e.g. Alex',
     back: 'Back',
     letsGo: "Let's Go!",
     creating: 'Creating...',
 
-    joinRoomTitle: 'Join Room',
+    joinRoomTitle: 'Join a room',
     joinRoomDesc: 'Enter the room code and your name.',
-    roomCode: 'Room Code',
+    roomCode: 'Room code',
     joinNamePlaceholder: 'e.g. Sam',
-    joinGame: 'Join Game',
+    joinGame: 'Join a room',
     joining: 'Joining...',
 
     notInRoom: 'Not in room',
@@ -31,17 +31,17 @@ export const translations = {
     errorJoin: 'Could not join room. Check code.',
     errorTitle: 'Error',
 
-    roomCodeLabel: 'Room Code',
+    roomCodeLabel: 'Room code',
     players: 'Players',
     you: '(you)',
-    host: 'HOST',
+    host: 'ADMIN',
     selectCategory: 'Select Category',
     chooseCategory: 'Choose a category...',
     words: 'words',
     startGame: 'Start Game',
     need2Players: 'Need at least 2 players',
     selectCatFirst: 'Select a category to start',
-    waitingForHost: 'Waiting for host to start...',
+    waitingForHost: 'Waiting for the admin to start...',
     categoryLabel: 'Category',
 
     getReady: 'Get Ready!',
@@ -63,8 +63,8 @@ export const translations = {
     waitingShort: 'Waiting',
 
     gameOver: 'Game Over!',
-    returningHome: 'Returning to home...',
-    goHome: 'Go Home',
+    returningHome: 'Going back...',
+    goHome: 'Back',
 
     copied: 'Copied!',
     copy: 'Copy',
@@ -97,7 +97,7 @@ export const translations = {
     allHintsRevealed: 'All hints revealed',
     answerRevealedLabel: '✓ Answer Revealed',
     noCharactersLoaded: 'No character data loaded. Upload a CSV from the Admin Panel first.',
-    backToLobby: 'Back to Lobby',
+    backToLobby: 'Back to the room',
 
     // Character game — player
     waitingForAdmin: 'Waiting for Game Admin...',
@@ -120,7 +120,7 @@ export const translations = {
 
     // Charades game
     charadesLobbyTitle: 'Charades',
-    charadesStartGame: 'Start Charades!',
+    charadesStartGame: 'Start Game',
     charadesNoWords: 'No charades loaded. Upload a word list from the Admin Panel first.',
     charadesNeedPlayers: 'Need at least 2 players to start',
     charadesYourTurn: "It's Your Turn!",
@@ -133,11 +133,11 @@ export const translations = {
     charadesEndTurn: 'End Turn',
     charadesTimesUp: "Time's up!",
     charadesEndGame: 'End Game',
-    charadesAdminLabel: 'Host Controls',
+    charadesAdminLabel: 'Admin controls',
     charadesCurrentWord: 'Current Word',
     charadesCurrentPerformer: 'Performing Now',
     charadesUpNext: 'Up Next',
-    charadesWaitingToStart: 'Waiting for host to start...',
+    charadesWaitingToStart: 'Waiting for the admin to start...',
     charadesHostInstructions: 'Press End Turn to move to the next player',
     charadesSecondsLeft: 's left',
 
@@ -164,10 +164,10 @@ export const translations = {
     dykmWon: 'wins!',
     dykmPoints: 'pts',
     dykmPlayAgain: 'Play Again',
-    dykmGoHome: 'Go Home',
+    dykmGoHome: 'Back',
     dykmTarget: 'Target',
     dykmDataFound: 'MEMORY CONFIRMED',
-    dykmWaitingForHost: 'Waiting for host to start...',
+    dykmWaitingForHost: 'Waiting for the admin to start...',
     dykmYouAreAsker: "You're the Asker!",
     dykmWatchAsker: 'Watch the Asker...',
     dykmNoQuestions: 'No questions loaded. Upload questions from the Admin Panel.',
@@ -178,32 +178,32 @@ export const translations = {
     appTitle2: 'الجبهة',
     tagline: '!لعبة الحفلات الأفضل',
 
-    createRoom: 'ابدأ لعبة',
-    joinRoom: 'انضم لغرفة',
+    createRoom: 'أنشئ غرفة',
+    joinRoom: 'انضم إلى غرفة',
     adminPanel: 'لوحة الإدارة',
 
-    createRoomTitle: 'إنشاء غرفة',
-    createRoomDesc: '.أدخل اسمك لتبدأ كمضيف',
+    createRoomTitle: 'أنشئ غرفة',
+    createRoomDesc: '.أدخل اسمك لتنشئ غرفة',
     yourName: 'اسمك',
     namePlaceholder: 'مثال: أحمد',
-    back: 'رجوع',
+    back: 'العودة',
     letsGo: '!انطلق',
     creating: '...جاري الإنشاء',
 
-    joinRoomTitle: 'انضم لغرفة',
-    joinRoomDesc: '.أدخل رقم الغرفة واسمك',
-    roomCode: 'رقم الغرفة',
+    joinRoomTitle: 'انضم إلى غرفة',
+    joinRoomDesc: '.أدخل رمز الغرفة واسمك',
+    roomCode: 'رمز الغرفة',
     joinNamePlaceholder: 'مثال: سارة',
-    joinGame: 'انضم للعبة',
+    joinGame: 'انضم إلى غرفة',
     joining: '...جاري الانضمام',
 
     notInRoom: 'لست في الغرفة',
     notInRoomDesc: '.يرجى الانضمام للغرفة أولاً',
     errorCreate: '.تعذر إنشاء الغرفة',
-    errorJoin: '.تعذر الانضمام. تحقق من الرقم',
+    errorJoin: '.تعذر الانضمام. تأكد من الرمز',
     errorTitle: 'خطأ',
 
-    roomCodeLabel: 'رقم الغرفة',
+    roomCodeLabel: 'رمز الغرفة',
     players: 'اللاعبون',
     you: '(أنت)',
     host: 'المضيف',
@@ -213,7 +213,7 @@ export const translations = {
     startGame: 'ابدأ اللعبة',
     need2Players: 'تحتاج لاعبَين على الأقل',
     selectCatFirst: 'اختر فئة للبدء',
-    waitingForHost: '...انتظار بدء المضيف',
+    waitingForHost: 'ننتظر المضيف يبدأ',
     categoryLabel: 'الفئة',
 
     getReady: '!استعد',
@@ -235,8 +235,8 @@ export const translations = {
     waitingShort: 'انتظار',
 
     gameOver: '!انتهت اللعبة',
-    returningHome: '...جاري العودة للرئيسية',
-    goHome: 'العودة للرئيسية',
+    returningHome: 'جاري العودة',
+    goHome: 'العودة',
 
     copied: '!تم النسخ',
     copy: 'نسخ',
@@ -269,7 +269,7 @@ export const translations = {
     allHintsRevealed: 'تم عرض جميع التلميحات',
     answerRevealedLabel: '✓ تمت الكشف عن الإجابة',
     noCharactersLoaded: 'لا توجد بيانات شخصيات. ارفع ملف CSV من لوحة الإدارة أولاً.',
-    backToLobby: 'العودة للقاعة',
+    backToLobby: 'العودة إلى الغرفة',
 
     // Character game — player
     waitingForAdmin: '...انتظار مدير اللعبة',
@@ -290,7 +290,7 @@ export const translations = {
 
     // Charades game
     charadesLobbyTitle: 'بدون كلام',
-    charadesStartGame: '!ابدأ',
+    charadesStartGame: 'ابدأ اللعبة',
     charadesNoWords: 'لا توجد كلمات شاردز. ارفع قائمة كلمات من لوحة الإدارة أولاً.',
     charadesNeedPlayers: 'تحتاج لاعبَين على الأقل للبدء',
     charadesYourTurn: '!دورك الآن',
@@ -307,7 +307,7 @@ export const translations = {
     charadesCurrentWord: 'الكلمة الحالية',
     charadesCurrentPerformer: 'يؤدي الآن',
     charadesUpNext: 'التالي',
-    charadesWaitingToStart: '...انتظار بدء المضيف',
+    charadesWaitingToStart: 'ننتظر المضيف يبدأ',
     charadesHostInstructions: 'اضغط انتهاء الدور للانتقال للاعب التالي',
     charadesSecondsLeft: 'ث',
 

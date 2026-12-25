@@ -22,6 +22,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { useLang } from '@/context/LanguageContext';
+import { getParty } from '@/lib/party';
+import { backendUrl } from '@/lib/backend';
 
 const createRoomSchema = z.object({
   hostName: z.string().min(1).max(20),
@@ -56,7 +58,10 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
   const [accessDialog, setAccessDialog] = useState<AccessDialogState | null>(null);
 
   const askForAccess = (dialog: Omit<AccessDialogState, 'resolve'>) =>
-    new Promise<boolean>((resolve) => setAccessDialog({ ...dialog, resolve }));
+    new Promise<boolean>((resolve) => {
+      window.DordorParty?.uncover();
+      setAccessDialog({ ...dialog, resolve });
+    });
 
   const closeAccessDialog = (confirmed: boolean) => {
     setAccessDialog((current) => {
@@ -85,6 +90,57 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
       joinForm.setValue('roomCode', preCode.toUpperCase().slice(0, 5));
       setView('join');
     }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Arriving with a party from dordor.games: no menu, no name, straight to the lobby.
+  // Coming back here afterwards means the game is over, so return to the same room.
+  useEffect(() => {
+    const party = getParty();
+    if (!party) return;
+    if (!party.entering) {
+      void party.leave();
+      return;
+    }
+    const seatKey = (code: string) => `fg_seat_${code}`;
+    const sit = (code: string, seat: { id: number; name: string; metered?: boolean }) => {
+      if (seat.metered !== undefined) sessionStorage.setItem(`fg_metered_${code}`, seat.metered ? '1' : '0');
+      sessionStorage.setItem(`fg_playerId_${code}`, String(seat.id));
+      sessionStorage.setItem(`fg_playerName_${code}`, seat.name);
+      sessionStorage.setItem(`fg_roomMode_${code}`, mode);
+      localStorage.setItem(seatKey(code), JSON.stringify(seat));
+    };
+    // The same phone coming back takes its own seat again.
+    const sitAgain = async (code: string) => {
+      const seat = JSON.parse(localStorage.getItem(seatKey(code)) ?? 'null') as { id: number; name: string; metered?: boolean } | null;
+      if (!seat || seat.name !== party.name) return false;
+      const response = await fetch(backendUrl(`/api/rooms/${code}`));
+      if (!response.ok) return false;
+      const room = await response.json() as { status: string; players: Array<{ id: number }> };
+      if (room.status === 'finished' || !room.players.some((p) => p.id === seat.id)) return false;
+      sit(code, seat);
+      return true;
+    };
+    void party.enter({
+      resume: sitAgain,
+      create: async (hostName) => {
+        if (!(await requestCreateAccess())) throw new Error('NO_ACCESS');
+        const data = await createRoomMutation.mutateAsync({ data: { hostName, mode, lang } });
+        const host = data.players.find((p) => p.isHost)!;
+        sit(data.code, { id: host.id, name: host.name, metered: 'tokenRoom' in data && data.tokenRoom === true });
+        return data.code;
+      },
+      join: async (code, playerName) => {
+        if (await sitAgain(code)) return;
+        const data = await joinRoomMutation.mutateAsync({ code, data: { playerName } });
+        sit(code, { id: data.playerId, name: data.playerName });
+      },
+      open: (code) => window.location.replace(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/room/${code}`),
+      fail: (error) => {
+        createForm.setValue('hostName', party.name);
+        if (error instanceof Error && error.message === 'NO_ACCESS') return;
+        toast({ title: t.errorTitle, description: t.errorCreate, variant: 'destructive' });
+      },
+    });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

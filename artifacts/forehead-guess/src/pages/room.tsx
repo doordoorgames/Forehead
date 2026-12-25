@@ -11,6 +11,8 @@ import CharacterRoom from './character-room';
 import CharadesRoom from './charades-room';
 import DykmRoom from './dykm-room';
 import RoomJoinQR from '@/components/RoomJoinQR';
+import PartyPlayers from '@/components/PartyPlayers';
+import { getParty, useParty } from '@/lib/party';
 import PetalSwoop from '@/components/PetalSwoop';
 import grassBg from '@assets/6E21F754-65A0-4119-A739-67DD40CAA6B4_1780250343871.png';
 
@@ -42,6 +44,15 @@ export default function Room() {
   });
 
   const socket = useGameSocket(code || '', playerId, playerName);
+
+  // Tell the party's room that this phone reached the lobby, and follow the host afterwards.
+  const inLobby = socket.roomState?.status === 'waiting';
+  const joined = !!socket.roomState;
+  useEffect(() => {
+    if (!code || !joined) return;
+    if (inLobby) getParty()?.lobby(code);
+    else getParty()?.watch(code);
+  }, [code, joined, inLobby]);
 
   if (!code || !playerId || !playerName) return null;
 
@@ -164,6 +175,7 @@ export default function Room() {
           roomState={roomState}
           setCategory={socket.setCategory}
           startGame={socket.startGame}
+          kickPlayer={socket.kickPlayer}
         />
       )}
 
@@ -204,13 +216,15 @@ export default function Room() {
 
 // ─── LOBBY ────────────────────────────────────────────────────────────────────
 
-function LobbyView({ roomCode, playerId, roomState, setCategory, startGame }: {
+function LobbyView({ roomCode, playerId, roomState, setCategory, startGame, kickPlayer }: {
   roomCode: string;
   playerId: number;
   roomState: RoomState;
   setCategory: (name: string, id: number) => void;
   startGame: () => void;
+  kickPlayer: (playerId: number) => void;
 }) {
+  const party = useParty();
   const [copied, setCopied] = useState(false);
   const [categories, setCategories] = useState<ForeheadCategory[]>([]);
   const [catError, setCatError] = useState<string | null>(null);
@@ -232,10 +246,10 @@ function LobbyView({ roomCode, playerId, roomState, setCategory, startGame }: {
   const players = roomState.players;
   const isHost = players.find(p => p.id === playerId)?.isHost ?? false;
   const selectedCategoryName = roomState.categoryName;
-  const canStart = players.filter(p => p.connected).length >= 2 && !!selectedCategoryName;
+  const canStart = players.filter(p => p.connected).length >= 2 && !!selectedCategoryName && (!party || party.ready());
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(roomCode);
+    navigator.clipboard.writeText(party?.code ?? roomCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -246,7 +260,7 @@ function LobbyView({ roomCode, playerId, roomState, setCategory, startGame }: {
       <div className="text-center">
         <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-0.5 landscape:hidden">{t.roomCodeLabel}</p>
         <div className="flex items-center justify-center gap-3">
-          <span className="text-5xl font-black tracking-widest text-primary leading-none">{roomCode}</span>
+          <span className="text-5xl font-black tracking-widest text-primary leading-none">{party?.code ?? roomCode}</span>
           <button onClick={handleCopy} className="p-2 bg-muted hover:bg-muted/80 transition-colors">
             {copied ? <Check className="w-5 h-5 text-green-500" /> : <Copy className="w-5 h-5" />}
           </button>
@@ -260,7 +274,7 @@ function LobbyView({ roomCode, playerId, roomState, setCategory, startGame }: {
           <Users className="w-4 h-4 text-primary" />
           <span className="font-bold">{t.players} ({players.filter(p => p.connected).length})</span>
         </div>
-        <ul className="divide-y divide-border">
+        {party ? <PartyPlayers roomState={roomState} onKick={kickPlayer} /> : <ul className="divide-y divide-border">
           {players.map(p => (
             <li key={p.id} className="flex items-center justify-between px-4 py-2">
               <span className={`text-base font-bold ${p.id === playerId ? 'text-primary' : ''}`}>
@@ -273,7 +287,7 @@ function LobbyView({ roomCode, playerId, roomState, setCategory, startGame }: {
               )}
             </li>
           ))}
-        </ul>
+        </ul>}
       </div>
 
       {isHost ? (
@@ -338,7 +352,7 @@ function LobbyView({ roomCode, playerId, roomState, setCategory, startGame }: {
 
           {!canStart && (
             <p className="text-center text-muted-foreground text-sm font-medium">
-              {players.filter(p => p.connected).length < 2 ? t.need2Players : t.selectCatFirst}
+              {players.filter(p => p.connected).length < 2 ? t.need2Players : !selectedCategoryName ? t.selectCatFirst : party?.waitingText()}
             </p>
           )}
         </div>

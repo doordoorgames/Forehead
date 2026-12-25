@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import QRCode from 'react-qr-code';
 import { useLang } from '@/context/LanguageContext';
+import { getParty } from '@/lib/party';
 import { CHARADES_LOBBY_TEXT, CHARADES_LOBBY_BOX_SHADOW } from '@/lib/charades-lobby-style';
 
 interface RoomJoinQRProps {
@@ -8,7 +9,10 @@ interface RoomJoinQRProps {
   mode: 'forehead' | 'character' | 'charades' | 'dykm';
 }
 
-export default function RoomJoinQR({ roomCode, mode }: RoomJoinQRProps) {
+export default function RoomJoinQR({ roomCode: gameCode, mode }: RoomJoinQRProps) {
+  // With a party, friends join the dordor.games room and travel here from it.
+  const party = getParty();
+  const roomCode = party?.code ?? gameCode;
   const { lang } = useLang();
   const isAr = lang === 'ar';
   const charadesText = mode === 'charades' ? { ...CHARADES_LOBBY_TEXT, fontSize: 16 } : {};
@@ -17,7 +21,7 @@ export default function RoomJoinQR({ roomCode, mode }: RoomJoinQRProps) {
   const [urlCopied, setUrlCopied] = useState(false);
 
   const base = import.meta.env.BASE_URL?.replace(/\/$/, '') ?? '';
-  const joinUrl = `${window.location.origin}${base}/${mode}?room=${roomCode}`;
+  const joinUrl = party?.joinUrl ?? `${window.location.origin}${base}/${mode}?room=${roomCode}`;
 
   if (!roomCode) return null;
 

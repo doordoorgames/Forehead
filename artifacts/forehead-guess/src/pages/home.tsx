@@ -61,7 +61,6 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
 
   const askForAccess = (dialog: Omit<AccessDialogState, 'resolve'>) =>
     new Promise<boolean>((resolve) => {
-      window.DordorParty?.uncover();
       setAccessDialog({ ...dialog, resolve });
     });
 
@@ -98,7 +97,10 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
   // Coming back here afterwards means the game is over, so return to the same room.
   useEffect(() => {
     const party = getParty();
-    if (!party) return;
+    if (!party) {
+      window.DordorParty?.toDordor();
+      return;
+    }
     if (!party.entering) {
       void party.leave();
       return;
@@ -110,6 +112,17 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
       sessionStorage.setItem(`fg_playerName_${code}`, seat.name);
       sessionStorage.setItem(`fg_roomMode_${code}`, mode);
       localStorage.setItem(seatKey(code), JSON.stringify(seat));
+    };
+    // dordor.games already checked this when the room was created; it may have run out since.
+    const canHost = async () => {
+      const origin = 'https://dordorgames-production.up.railway.app';
+      const ask = () => fetch(`${origin}/api/auth/me`, { credentials: 'include', headers: { Accept: 'application/json' } });
+      let response = await ask();
+      if (response.status === 401 && (await fetch(`${origin}/api/auth/refresh`, { method: 'POST', credentials: 'include' })).ok) response = await ask();
+      if (!response.ok) throw Object.assign(new Error('ACCOUNT'), { status: response.status === 403 ? 401 : response.status });
+      const account = await response.json() as { role?: string; tokenBalance?: number; tokenGames?: string[]; permanentTestAccess?: boolean; remainingMinutes?: number; activeSessionEndsAt?: string | null };
+      return account.role === 'host' && (account.permanentTestAccess === true || (account.tokenBalance ?? 0) > 0 || !!account.tokenGames?.includes(mode) ||
+        (account.remainingMinutes ?? 0) > 0 || (!!account.activeSessionEndsAt && new Date(account.activeSessionEndsAt).getTime() > Date.now()));
     };
     // The same phone coming back takes its own seat again.
     const sitAgain = async (code: string) => {
@@ -125,7 +138,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
     void party.enter({
       resume: sitAgain,
       create: async (hostName) => {
-        if (!(await requestCreateAccess())) throw new Error('NO_ACCESS');
+        if (!(await canHost())) throw Object.assign(new Error('NO_ACCESS'), { status: 402 });
         const data = await createRoomMutation.mutateAsync({ data: { hostName, mode, lang } });
         const host = data.players.find((p) => p.isHost)!;
         sit(data.code, { id: host.id, name: host.name, metered: 'tokenRoom' in data && data.tokenRoom === true });
@@ -137,11 +150,6 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
         sit(code, { id: data.playerId, name: data.playerName });
       },
       open: (code) => window.location.replace(`${import.meta.env.BASE_URL.replace(/\/$/, '')}/room/${code}`),
-      fail: (error) => {
-        createForm.setValue('hostName', party.name);
-        if (error instanceof Error && error.message === 'NO_ACCESS') return;
-        toast({ title: t.errorTitle, description: t.errorCreate, variant: 'destructive' });
-      },
     });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 

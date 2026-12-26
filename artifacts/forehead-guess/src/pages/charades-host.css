@@ -281,3 +281,5 @@
 
 .charades-lobby > div { max-width: 100%; }
 .charades-lobby li { gap: 12px; }
+
+.charades-stage > div.round-over:not(:has(svg)):not(:has(div)) { padding: 0; border: 0; background: none; box-shadow: none; }

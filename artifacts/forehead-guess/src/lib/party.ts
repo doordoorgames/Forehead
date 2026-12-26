@@ -9,12 +9,12 @@ interface DordorParty {
   name: string;
   code: string;
   joinUrl: string;
+  state: { guests: Array<{ name: string; here: boolean }> } | null;
   enter(game: {
     resume(code: string): Promise<boolean>;
     create(name: string): Promise<string>;
     join(code: string, name: string): Promise<void>;
     open(code: string): void;
-    fail(error: unknown): void;
   }): Promise<void>;
   lobby(code: string): void;
   watch(code: string): void;
@@ -24,7 +24,8 @@ interface DordorParty {
     kick: (name: string) => void | Promise<void>;
   }): void;
   onchange(fn: () => void): () => void;
-  uncover(): void;
+  /** Leaves a start page for www.dordor.games when there is no party. */
+  toDordor(): boolean;
   away(): string[];
   ready(): boolean;
   waitingText(): string;

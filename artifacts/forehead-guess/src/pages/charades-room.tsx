@@ -6,6 +6,7 @@ import charadesBg from '@assets/125A4A6F-F984-4E1F-896A-FB167CA28D94_17825710070
 import type { RoomState } from '@/hooks/useGameSocket';
 import RoomJoinQR from '@/components/RoomJoinQR';
 import PartyPlayers from '@/components/PartyPlayers';
+import RoundOver from '@/components/RoundOver';
 import { useParty } from '@/lib/party';
 import { CHARADES_LOBBY_TEXT, CHARADES_LOBBY_BOX_SHADOW } from '@/lib/charades-lobby-style';
 
@@ -116,6 +117,7 @@ interface CharadesRoomProps {
     charadesNext: () => void;
     charadesEndGame: () => void;
     charadesBackToLobby: () => void;
+    playAgain: () => void;
   };
   onGoHome: () => void;
 }
@@ -170,7 +172,7 @@ export default function CharadesRoom({ code, playerId, roomState, socket, onGoHo
       )}
 
       {status === 'finished' && (
-        <CharadesFinishedView onGoHome={onGoHome} t={t} fontStyle={fontStyle} />
+        <CharadesFinishedView isHost={!!roomState?.players.find((p) => p.id === playerId)?.isHost} onAnother={socket.playAgain} onGoHome={onGoHome} t={t} fontStyle={fontStyle} />
       )}
     </div>
   );
@@ -616,12 +618,7 @@ function SpectatorView({ performerName, wordNumber, totalWords, timeLeft, timesU
 
 // ─── FINISHED VIEW ────────────────────────────────────────────────────────────
 
-function CharadesFinishedView({ onGoHome, t, fontStyle }: { onGoHome: () => void; t: any; fontStyle: object }) {
-  useEffect(() => {
-    const timer = setTimeout(onGoHome, 4000);
-    return () => clearTimeout(timer);
-  }, [onGoHome]);
-
+function CharadesFinishedView({ isHost, onAnother, onGoHome, t, fontStyle }: { isHost: boolean; onAnother: () => void; onGoHome: () => void; t: any; fontStyle: object }) {
   return (
     <div className="charades-stage relative z-10 flex-1 flex flex-col items-center justify-center gap-6 p-6 text-center">
       <h1
@@ -635,20 +632,7 @@ function CharadesFinishedView({ onGoHome, t, fontStyle }: { onGoHome: () => void
       >
         {t.gameOver}
       </h1>
-      <button
-        className="h-14 px-10 text-xl font-black"
-        style={{
-          background: `linear-gradient(135deg, ${ORANGE}, ${PINK})`,
-          border: `2px solid ${ORANGE}`,
-          borderRadius: 0,
-          color: '#000',
-          textShadow: SHARP,
-          ...fontStyle,
-        }}
-        onClick={onGoHome}
-      >
-        {t.goHome}
-      </button>
+      <RoundOver isHost={isHost} onAnother={onAnother} onGoHome={onGoHome} text={{ color: '#000', ...fontStyle }} primary={{ background: '#ffcf24' }} secondary={{ background: '#ff9d5c' }} />
     </div>
   );
 }

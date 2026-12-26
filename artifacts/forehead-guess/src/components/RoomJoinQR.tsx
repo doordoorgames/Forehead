@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import QRCode from 'react-qr-code';
 import { useLang } from '@/context/LanguageContext';
-import { useParty } from '@/lib/party';
+import { getParty } from '@/lib/party';
 import { CHARADES_LOBBY_TEXT, CHARADES_LOBBY_BOX_SHADOW } from '@/lib/charades-lobby-style';
 
 interface RoomJoinQRProps {
@@ -11,7 +11,7 @@ interface RoomJoinQRProps {
 
 export default function RoomJoinQR({ roomCode: gameCode, mode }: RoomJoinQRProps) {
   // With a party, friends join the dordor.games room and travel here from it.
-  const party = useParty();
+  const party = getParty();
   const roomCode = party?.code ?? gameCode;
   const { lang } = useLang();
   const isAr = lang === 'ar';
@@ -47,8 +47,8 @@ export default function RoomJoinQR({ roomCode: gameCode, mode }: RoomJoinQRProps
     setTimeout(() => setUrlCopied(false), 2500);
   };
 
-  // Friends are already in, so the invitation steps aside.
-  if (party?.state?.guests.length) return null;
+  // Friends join on dordor.games before the game opens; the code is enough here.
+  if (party) return null;
 
   return (
     <div style={{

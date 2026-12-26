@@ -255,7 +255,7 @@ export function useGameSocket(roomCode: string, playerId: number | null, playerN
           : grant.units === 4
           ? (ar ? 'استخدام رمز واحد للعب جولتين (أربع شخصيات)؟' : 'Use 1 token for 2 rounds (4 characters)?')
           : (ar ? 'استخدام رمز واحد للعب جولتين (كلمتان)؟' : 'Use 1 token for 2 rounds (2 words)?');
-        if (!window.confirm(prompt)) return;
+        if (!window.DordorParty?.agreed?.() && !window.confirm(prompt)) return;
         grant = await request(grant.confirm);
       }
       if (!grant.ticket || socketRef.current !== socket) throw new Error('stale');

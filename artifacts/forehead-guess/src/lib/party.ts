@@ -26,6 +26,8 @@ interface DordorParty {
   onchange(fn: () => void): () => void;
   /** Leaves a start page for www.dordor.games when there is no party. */
   toDordor(): boolean;
+  /** The admin already said yes to one token on dordor.games. True once. */
+  agreed?(): boolean;
   away(): string[];
   ready(): boolean;
   waitingText(): string;

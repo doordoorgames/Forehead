@@ -5,6 +5,7 @@ import { useLang } from '@/context/LanguageContext';
 import { RoomState, CharacterState } from '@/hooks/useGameSocket';
 import RoomJoinQR from '@/components/RoomJoinQR';
 import PartyPlayers from '@/components/PartyPlayers';
+import RoundOver from '@/components/RoundOver';
 import { useParty } from '@/lib/party';
 
 interface CharacterRoomProps {
@@ -22,6 +23,7 @@ interface CharacterRoomProps {
     gtcTransferAdmin: (id: number) => void;
     gtcEndGame: () => void;
     gtcBackToLobby: () => void;
+    playAgain: () => void;
     gtcSubmitGuess: (guess: string) => void;
     gtcCrownWinner: (playerId: number) => void;
   };
@@ -162,7 +164,7 @@ export default function CharacterRoom({ code, playerId, roomState, socket, onGoH
       )}
 
       {status === 'finished' && (
-        <FinishedView onGoHome={onGoHome} t={t} fontStyle={fontStyle} />
+        <FinishedView isHost={!!roomState?.players.find((p) => p.id === playerId)?.isHost} onAnother={socket.playAgain} onGoHome={onGoHome} t={t} fontStyle={fontStyle} />
       )}
     </div>
   );
@@ -615,15 +617,7 @@ function AdminGameView({
         </div>
       )}
 
-      <Button
-        variant="ghost"
-        size="sm"
-        className="text-white/50 hover:text-white"
-        style={fontStyle}
-        onClick={onBackToLobby}
-      >
-        {t.backToLobby}
-      </Button>
+      <RoundOver isHost onAnother={onBackToLobby} onGoHome={onBackToLobby} text={fontStyle} primary={{ background: '#39d5ff', color: '#000' }} secondary={{ background: '#c219a6', color: '#fff' }} />
 
       {/* ── Player guesses section ─────────────────────────────────────── */}
       {guesses.length > 0 && (
@@ -938,7 +932,7 @@ function PlayerGameView({
 
 // ─── FINISHED VIEW ─────────────────────────────────────────────────────────────
 
-function FinishedView({ onGoHome, t, fontStyle }: { onGoHome: () => void; t: any; fontStyle: object }) {
+function FinishedView({ isHost, onAnother, onGoHome, t, fontStyle }: { isHost: boolean; onAnother: () => void; onGoHome: () => void; t: any; fontStyle: object }) {
   return (
     <div className="relative flex-1 flex flex-col items-center justify-center gap-6 p-6" style={{ zIndex: 10 }}>
       <h1
@@ -947,14 +941,7 @@ function FinishedView({ onGoHome, t, fontStyle }: { onGoHome: () => void; t: any
       >
         {t.gameOver}
       </h1>
-      <Button
-        size="lg"
-        className="h-16 px-10 text-xl rounded-none"
-        style={{ background: '#39d5ff', color: '#000', boxShadow: '0 0 24px rgba(57,213,255,0.5)', ...fontStyle }}
-        onClick={onGoHome}
-      >
-        {t.goHome}
-      </Button>
+      <RoundOver isHost={isHost} onAnother={onAnother} onGoHome={onGoHome} text={fontStyle} primary={{ background: '#39d5ff', color: '#000' }} secondary={{ background: '#c219a6', color: '#fff' }} />
     </div>
   );
 }

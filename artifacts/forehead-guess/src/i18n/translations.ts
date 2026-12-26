@@ -63,6 +63,9 @@ export const translations = {
     waitingShort: 'Waiting',
 
     gameOver: 'Game Over!',
+    anotherRound: 'Start another round',
+    backToDordor: 'Back to Dordor.games',
+    waitingAdmin: 'Waiting for the admin',
     returningHome: 'Going back...',
     goHome: 'Back',
 
@@ -234,7 +237,10 @@ export const translations = {
     nextRound: '← الجولة التالية',
     waitingShort: 'انتظار',
 
-    gameOver: '!انتهت اللعبة',
+    gameOver: 'انتهت اللعبة!',
+    anotherRound: 'ابدأ جولة ثانية',
+    backToDordor: 'العودة إلى دور دور',
+    waitingAdmin: 'ننتظر المضيف',
     returningHome: 'جاري العودة',
     goHome: 'العودة',
 

@@ -12,6 +12,7 @@ import CharadesRoom from './charades-room';
 import DykmRoom from './dykm-room';
 import RoomJoinQR from '@/components/RoomJoinQR';
 import PartyPlayers from '@/components/PartyPlayers';
+import RoundOver from '@/components/RoundOver';
 import { getParty, useParty } from '@/lib/party';
 import PetalSwoop from '@/components/PetalSwoop';
 import grassBg from '@assets/6E21F754-65A0-4119-A739-67DD40CAA6B4_1780250343871.png';
@@ -208,7 +209,7 @@ export default function Room() {
       )}
 
       {status === 'finished' && (
-        <FinishedView onGoHome={() => setLocation('/home')} />
+        <FinishedView isHost={!!roomState?.players.find((p) => p.id === playerId)?.isHost} onAnother={socket.playAgain} onGoHome={() => setLocation('/home')} />
       )}
     </div>
   );
@@ -229,7 +230,6 @@ function LobbyView({ roomCode, playerId, roomState, setCategory, startGame, kick
   const [categories, setCategories] = useState<ForeheadCategory[]>([]);
   const [catError, setCatError] = useState<string | null>(null);
   const [catLoading, setCatLoading] = useState(true);
-  const [catDebug, setCatDebug] = useState({ totalRows: 0, totalCategories: 0 });
   const { t, lang } = useLang();
 
   useEffect(() => {
@@ -238,7 +238,6 @@ function LobbyView({ roomCode, playerId, roomState, setCategory, startGame, kick
     fetchForeheadCategories(lang as 'en' | 'ar').then((result: ForeheadCategoriesResult) => {
       if (result.error) setCatError(result.error);
       setCategories(result.categories);
-      setCatDebug({ totalRows: result.debugTotalRows, totalCategories: result.debugTotalCategories });
       setCatLoading(false);
     });
   }, [lang]);
@@ -332,10 +331,6 @@ function LobbyView({ roomCode, playerId, roomState, setCategory, startGame, kick
                       </button>
                     );
                   })}
-                </div>
-                {/* Debug panel */}
-                <div className="mt-2 px-2 py-1.5 bg-black/30 border border-white/10 text-xs text-white/50 font-mono" dir="ltr">
-                  Total {lang === 'ar' ? 'Arabic' : 'English'} Rows: {catDebug.totalRows} · Total Categories: {catDebug.totalCategories}
                 </div>
               </>
             )}
@@ -487,22 +482,11 @@ function WordDisplayView({ playerId, roomState, roundInfo, onNewWord, onBackToLo
 
       {/* Host controls */}
       {isHost && (
-        <div className="px-4 pt-3 pb-4 flex gap-3">
-          <Button
-            variant="outline"
-            size="lg"
-            className="flex-1 h-13 font-bold rounded-none border-2 text-base"
-            onClick={onBackToLobby}
-          >
-            {t.backToLobby}
-          </Button>
-          <Button
-            size="lg"
-            className="flex-1 h-13 font-black rounded-none text-base"
-            onClick={onNewWord}
-          >
+        <div className="px-4 pt-3 pb-4 grid justify-items-center gap-3">
+          <Button size="lg" className="h-13 px-7 font-black rounded-none text-base" onClick={onNewWord}>
             {t.getAnotherWord}
           </Button>
+          <RoundOver isHost onAnother={onBackToLobby} onGoHome={onBackToLobby} primary={{ background: '#5b21b6', color: '#fff' }} secondary={{ background: '#3b0764', color: '#fff' }} />
         </div>
       )}
     </div>
@@ -564,23 +548,8 @@ function RevealView({ playerId, roomState, revealInfo, readyPlayerIds, onPlayerR
 
       {isHost && (
         <div className="flex flex-col gap-3 w-full max-w-sm">
-          <Button
-            size="lg"
-            className="w-full h-14 text-xl font-black rounded-none"
-            style={{ background: '#2563eb', color: '#fff' }}
-            onClick={onPlayAgain}
-          >
-            {t.lobbyNewWord}
-          </Button>
+          <RoundOver isHost onAnother={onPlayAgain} onGoHome={onEndGame} primary={{ background: '#5b21b6', color: '#fff' }} secondary={{ background: '#3b0764', color: '#fff' }} />
           <div className="flex gap-3">
-            <Button
-              size="lg"
-              variant="outline"
-              className="flex-1 h-12 text-base font-bold rounded-none border-2"
-              onClick={onEndGame}
-            >
-              {t.endGame}
-            </Button>
             <Button
               size="lg"
               className="flex-1 h-12 text-base font-black rounded-none"
@@ -600,13 +569,8 @@ function RevealView({ playerId, roomState, revealInfo, readyPlayerIds, onPlayerR
 
 // ─── FINISHED ─────────────────────────────────────────────────────────────────
 
-function FinishedView({ onGoHome }: { onGoHome: () => void }) {
+function FinishedView({ isHost, onAnother, onGoHome }: { isHost: boolean; onAnother: () => void; onGoHome: () => void }) {
   const { t } = useLang();
-  useEffect(() => {
-    const timer = setTimeout(onGoHome, 4000);
-    return () => clearTimeout(timer);
-  }, [onGoHome]);
-
   return (
     <div className="flex-1 flex flex-col items-center justify-center gap-6 p-8 text-center">
       <div
@@ -615,10 +579,7 @@ function FinishedView({ onGoHome }: { onGoHome: () => void }) {
       >
         {t.gameOver}
       </div>
-      <p className="text-xl text-muted-foreground">{t.returningHome}</p>
-      <Button size="lg" className="h-14 px-10 text-xl font-bold rounded-none" onClick={onGoHome}>
-        {t.goHome}
-      </Button>
+      <RoundOver isHost={isHost} onAnother={onAnother} onGoHome={onGoHome} primary={{ background: '#ff4d9e', color: '#fff' }} secondary={{ background: '#5b21b6', color: '#fff' }} />
     </div>
   );
 }

@@ -14,6 +14,7 @@ export const roomsTable = foreheadSchema.table("rooms", {
   turnDuration: integer("turn_duration").notNull().default(60),
   roundCount: integer("round_count").notNull().default(1),
   currentTurnPlayerId: integer("current_turn_player_id"),
+  ownerAccount: text("owner_account"), // the dordor.games admin, for his no-repeat history
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

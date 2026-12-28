@@ -62,12 +62,14 @@ router.post("/rooms", async (req, res) => {
     existing = await db.query.roomsTable.findFirst({ where: eq(roomsTable.code, code) });
   }
 
+  const owner = req.get("X-Dordor-Admin");
   const mode = body.data.mode ?? 'forehead';
   const lang = body.data.lang ?? 'en';
   const [room] = await db.insert(roomsTable).values({
     code,
     mode,
     lang,
+    ownerAccount: owner && /^[A-Za-z0-9-]{1,64}$/.test(owner) ? owner : null,
     categoryId: body.data.categoryId ?? null,
     turnDuration: body.data.turnDuration ?? 60,
     roundCount: body.data.roundCount ?? 1,

@@ -9,6 +9,7 @@ import {
 } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { logger } from "../lib/logger";
+import { pickUnseen } from "../lib/history";
 import { fetchForeheadWordsByFlatCategory, fetchCharactersFromSupabase, fetchCharadesFromSupabase, SupabaseCharacterEntry } from "../lib/supabase-forehead";
 type CharacterEntry = SupabaseCharacterEntry;
 
@@ -161,22 +162,14 @@ async function getRoomState(code: string) {
 
 // ── CHARACTER GAME HELPERS ────────────────────────────────────────────────────
 
-async function pickNextCharacter(lang: string, existing: CharacterRoundState | undefined): Promise<{ entry: CharacterEntry; error?: string } | null> {
+async function pickNextCharacter(roomCode: string, lang: string): Promise<{ entry: CharacterEntry; error?: string } | null> {
   const { characters, error } = await fetchCharactersFromSupabase(lang);
   if (characters.length === 0) {
     logger.warn({ lang, error }, '[CharacterGame] No characters returned from Supabase');
     return null;
   }
 
-  const usedSoFar = existing?.usedPoolIndices ?? [];
-  let available = characters.filter(e => !usedSoFar.includes(e.id));
-
-  if (available.length === 0) {
-    // All used — reset and start over
-    available = characters;
-  }
-
-  const entry = available[Math.floor(Math.random() * available.length)];
+  const [entry] = await pickUnseen(roomCode, `character:${lang}`, characters, (e) => e.answer);
   return { entry };
 }
 
@@ -362,7 +355,8 @@ async function beginWordDisplay(roomCode: string) {
     return;
   }
 
-  const shuffledWords = [...wordPool].sort(() => Math.random() - 0.5).slice(0, wordPlayers.length);
+  const shuffledWords = await pickUnseen(roomCode, `forehead:${room.lang ?? "en"}`, wordPool, (w) => w, wordPlayers.length);
+  if (shuffledWords.length < wordPlayers.length) return;
   const shuffledPlayers = [...wordPlayers].sort(() => Math.random() - 0.5);
   const imposterPlayer = shuffledPlayers[0];
   const normalPlayers = shuffledPlayers.slice(1);
@@ -748,7 +742,7 @@ async function handleMessage(ws: WebSocket, client: WsClient, raw: string) {
     }
     if (available.length === 0) return;
 
-    const newWord = available[Math.floor(Math.random() * available.length)];
+    const [newWord] = await pickUnseen(roomCode, `forehead:${room.lang ?? "en"}`, available, (w) => w);
     rs.playerWords[targetPlayerId] = newWord;
 
     // Keep normalWord / imposterWord in sync
@@ -880,7 +874,7 @@ async function handleMessage(ws: WebSocket, client: WsClient, raw: string) {
     if (host?.id !== client.playerId) return;
 
     const lang = room.lang ?? "en";
-    const picked = await pickNextCharacter(lang, undefined);
+    const picked = await pickNextCharacter(roomCode, lang);
     if (!picked) {
       sendTo(ws, { type: "error", payload: { message: "No characters found for this language." } });
       return;
@@ -935,7 +929,7 @@ async function handleMessage(ws: WebSocket, client: WsClient, raw: string) {
     const cs = roomCharacterState.get(roomCode);
     if (!cs || cs.adminId !== client.playerId) return;
 
-    const picked = await pickNextCharacter(cs.lang, cs);
+    const picked = await pickNextCharacter(roomCode, cs.lang);
     if (!picked) {
       sendTo(ws, { type: "error", payload: { message: "No characters found for this language." } });
       return;
@@ -1094,7 +1088,7 @@ async function handleMessage(ws: WebSocket, client: WsClient, raw: string) {
     }
 
     const playerQueue = [...connected].sort(() => Math.random() - 0.5).map((p) => p.id);
-    const wordEntry = pool[Math.floor(Math.random() * pool.length)];
+    const [wordEntry] = await pickUnseen(roomCode, `charades:${lang}`, pool, (w) => w.answer);
 
     const cs: CharadesRoundState = {
       hostId: host.id,
@@ -1123,12 +1117,7 @@ async function handleMessage(ws: WebSocket, client: WsClient, raw: string) {
 
     cs.currentPerformerIdx = (cs.currentPerformerIdx + 1) % cs.playerQueue.length;
 
-    let available = cs.words.filter((w) => !cs.usedWordIds.includes(w.id));
-    if (available.length === 0) {
-      cs.usedWordIds = [];
-      available = cs.words;
-    }
-    const nextWord = available[Math.floor(Math.random() * available.length)];
+    const [nextWord] = await pickUnseen(roomCode, `charades:${cs.lang}`, cs.words, (w) => w.answer);
     cs.currentWord = nextWord.answer;
     cs.currentWordId = nextWord.id;
     cs.usedWordIds.push(nextWord.id);

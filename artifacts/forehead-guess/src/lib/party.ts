@@ -23,6 +23,11 @@ interface DordorParty {
     extras: () => Array<{ name: string; here: boolean }>;
     kick: (name: string) => void | Promise<void>;
   }): void;
+  /** Outside the lobby: who is playing, and how to remove somebody. */
+  game?(options: {
+    extras: () => Array<{ name: string; here: boolean }>;
+    kick: (name: string) => void | Promise<void>;
+  }): void;
   onchange(fn: () => void): () => void;
   /** Leaves a start page for www.dordor.games when there is no party. */
   toDordor(): boolean;

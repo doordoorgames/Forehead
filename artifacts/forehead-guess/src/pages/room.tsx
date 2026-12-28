@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useParams } from 'wouter';
 import { useGetRoom } from '@workspace/api-client-react';
 import { fetchForeheadCategories, ForeheadCategory, ForeheadCategoriesResult } from '@/lib/supabase-forehead';
@@ -54,6 +54,21 @@ export default function Room() {
     if (inLobby) getParty()?.lobby(code);
     else getParty()?.watch(code);
   }, [code, joined, inLobby]);
+
+  // The admin can remove a player at any moment, not only in the lobby.
+  const latest = useRef(socket);
+  latest.current = socket;
+  useEffect(() => {
+    if (!joined || inLobby) return;
+    const players = () => latest.current.roomState?.players ?? [];
+    getParty()?.game?.({
+      extras: () => players().filter((p) => !p.isHost).map((p) => ({ name: p.name, here: p.connected })),
+      kick: (name) => {
+        const player = players().find((p) => p.name === name);
+        if (player) latest.current.kickPlayer(player.id);
+      },
+    });
+  }, [joined, inLobby]);
 
   if (!code || !playerId || !playerName) return null;
 

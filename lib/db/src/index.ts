@@ -120,6 +120,8 @@ export async function ensureDatabaseSchema(): Promise<void> {
         updated_at TIMESTAMP NOT NULL DEFAULT NOW()
       );
 
+      ALTER TABLE rooms ADD COLUMN IF NOT EXISTS owner_account TEXT;
+
       CREATE TABLE IF NOT EXISTS players (
         id SERIAL PRIMARY KEY,
         room_id INTEGER NOT NULL REFERENCES rooms(id) ON DELETE CASCADE,

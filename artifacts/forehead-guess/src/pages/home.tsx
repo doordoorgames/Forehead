@@ -1,5 +1,5 @@
 import './charades-host.css';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
 import PetalSwoop from '@/components/PetalSwoop';
 import grassBg from '@assets/6E21F754-65A0-4119-A739-67DD40CAA6B4_1780250343871.png';
@@ -71,7 +71,10 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
     });
   };
 
-  const createRoomMutation = useCreateRoom();
+  // Tells the server whose no-repeat history this room uses.
+  const adminHeaders = useRef<Record<string, string>>({});
+  const rememberAdmin = (id?: string | number) => { if (id) adminHeaders.current['X-Dordor-Admin'] = String(id); };
+  const createRoomMutation = useCreateRoom({ request: { headers: adminHeaders.current } });
   const joinRoomMutation = useJoinRoom();
 
   const createForm = useForm<z.infer<typeof createRoomSchema>>({
@@ -120,7 +123,8 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
       let response = await ask();
       if (response.status === 401 && (await fetch(`${origin}/api/auth/refresh`, { method: 'POST', credentials: 'include' })).ok) response = await ask();
       if (!response.ok) throw Object.assign(new Error('ACCOUNT'), { status: response.status === 403 ? 401 : response.status });
-      const account = await response.json() as { role?: string; tokenBalance?: number; tokenGames?: string[]; permanentTestAccess?: boolean; remainingMinutes?: number; activeSessionEndsAt?: string | null };
+      const account = await response.json() as { id?: string | number; role?: string; tokenBalance?: number; tokenGames?: string[]; permanentTestAccess?: boolean; remainingMinutes?: number; activeSessionEndsAt?: string | null };
+      rememberAdmin(account.id);
       return account.role === 'host' && (account.permanentTestAccess === true || (account.tokenBalance ?? 0) > 0 || !!account.tokenGames?.includes(mode) ||
         (account.remainingMinutes ?? 0) > 0 || (!!account.activeSessionEndsAt && new Date(account.activeSessionEndsAt).getTime() > Date.now()));
     };
@@ -163,7 +167,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
   }, [tutorial]);
 
   const requestCreateAccess = async () => {
-    type HostAccess = { tokenBalance?: number; tokenGames?: string[]; permanentTestAccess?: boolean; role?: string; remainingMinutes?: number; activeSessionEndsAt?: string | null };
+    type HostAccess = { id?: string | number; tokenBalance?: number; tokenGames?: string[]; permanentTestAccess?: boolean; role?: string; remainingMinutes?: number; activeSessionEndsAt?: string | null };
     const apiOrigin = "https://dordorgames-production.up.railway.app";
     try {
       let response = await fetch(`${apiOrigin}/api/auth/me`, { credentials: 'include', headers: { Accept: 'application/json' } });
@@ -185,6 +189,7 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
       }
       if (!response.ok) throw new Error('Account verification failed');
       const account = await response.json() as HostAccess;
+      rememberAdmin(account.id);
       const active = !!account.activeSessionEndsAt && new Date(account.activeSessionEndsAt).getTime() > Date.now();
       if (account.role === 'host' && (mode === 'forehead' || mode === 'character' || mode === 'charades') &&
           ((account.tokenBalance ?? 0) > 0 || account.tokenGames?.includes(mode))) return true;

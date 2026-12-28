@@ -14,6 +14,15 @@ const HEADERS = {
   Accept: 'application/json',
 };
 
+export async function supabaseRpc(name: string, body: Record<string, unknown>): Promise<unknown> {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`, {
+    method: 'POST', headers: { ...HEADERS, 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(6000),
+  });
+  if (!res.ok) throw new Error(`${name}: HTTP ${res.status}`);
+  const text = await res.text();
+  return text ? JSON.parse(text) : null;
+}
+
 const ARABIC_RE = /[\u0600-\u06FF]/;
 
 export async function fetchCharactersFromSupabase(

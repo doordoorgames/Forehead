@@ -7,7 +7,7 @@ import type { RoomState } from '@/hooks/useGameSocket';
 import RoomJoinQR from '@/components/RoomJoinQR';
 import PartyPlayers from '@/components/PartyPlayers';
 import RoundOver from '@/components/RoundOver';
-import { useParty } from '@/lib/party';
+import { getParty, useParty } from '@/lib/party';
 
 const TURN_DURATION = 60;
 
@@ -74,6 +74,7 @@ interface CharadesRoomProps {
     error: string | null;
     kickPlayer: (playerId: number) => void;
     charadesStart: () => void;
+    charadesLang: (lang: 'ar' | 'en') => void;
     charadesNext: () => void;
     charadesEndGame: () => void;
     charadesBackToLobby: () => void;
@@ -83,10 +84,29 @@ interface CharadesRoomProps {
 }
 
 export default function CharadesRoom({ code, playerId, roomState, socket, onGoHome }: CharadesRoomProps) {
-  const { t, lang } = useLang();
+  const { t, lang, setLang, setRoomLang } = useLang();
   const isAr = lang === 'ar';
 
   const status = roomState?.status ?? 'waiting';
+
+  // Everyone reads the language the admin picked for this room.
+  const roomLang = roomState?.lang;
+  useEffect(() => { if (roomLang) setRoomLang(roomLang); }, [roomLang]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => setRoomLang(null), []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const party = getParty();
+    if (!party) return;
+    party.lang = lang;
+    party.refresh?.();
+  }, [lang]);
+
+  const pickLang = (next: 'ar' | 'en') => { setLang(next); socket.charadesLang(next); };
+  // "Back to main menu": the game ends and everyone returns to the Dordor room.
+  const endGame = () => {
+    socket.charadesEndGame();
+    const party = getParty();
+    if (party) void party.leave(); else onGoHome();
+  };
 
   // The hands are ready before the first word, so nothing pops in.
   useEffect(() => { new Image().src = '/charades-hands.webp'; }, []);
@@ -102,6 +122,8 @@ export default function CharadesRoom({ code, playerId, roomState, socket, onGoHo
           playerId={playerId}
           roomState={roomState}
           onStart={socket.charadesStart}
+          onLang={pickLang}
+          lang={lang}
           onKick={socket.kickPlayer}
           t={t}
         />
@@ -113,7 +135,7 @@ export default function CharadesRoom({ code, playerId, roomState, socket, onGoHo
           roomState={roomState}
           charadesState={socket.charadesState}
           onNext={socket.charadesNext}
-          onEndGame={socket.charadesEndGame}
+          onEndGame={endGame}
           onBackToLobby={socket.charadesBackToLobby}
           t={t}
         />
@@ -129,12 +151,14 @@ export default function CharadesRoom({ code, playerId, roomState, socket, onGoHo
 // ─── LOBBY VIEW ───────────────────────────────────────────────────────────────
 
 function CharadesLobbyView({
-  roomCode, playerId, roomState, onStart, onKick, t,
+  roomCode, playerId, roomState, onStart, onLang, lang, onKick, t,
 }: {
   roomCode: string;
   playerId: number;
   roomState: RoomState;
   onStart: () => void;
+  onLang: (lang: 'ar' | 'en') => void;
+  lang: string;
   onKick: (playerId: number) => void;
   t: any;
 }) {
@@ -155,6 +179,12 @@ function CharadesLobbyView({
     <>
       <Top title={t.charadesLobbyTitle} t={t} />
       <div className="ch-mid">
+        {isHost && (
+          <div className="ch-langs" role="group" aria-label={t.charadesLanguage}>
+            <button type="button" lang="ar" aria-pressed={lang === 'ar'} onClick={() => onLang('ar')}>العربية</button>
+            <button type="button" lang="en" aria-pressed={lang === 'en'} onClick={() => onLang('en')}>English</button>
+          </div>
+        )}
         <div>
           <p className="ch-small">{t.roomCodeLabel}</p>
           <button type="button" className="ch-code" onClick={handleCopy} aria-label={t.roomCodeLabel}>
@@ -338,8 +368,8 @@ function HostGameView({
         )}
       </div>
       <div className="ch-stack">
-        <button type="button" className="ch-row" onClick={onNext}>{t.charadesEndTurn}</button>
-        <button type="button" className="ch-row" onClick={onEndGame}>{t.charadesEndGame}</button>
+        <button type="button" className="ch-row" onClick={onNext}>{t.charadesEndTurn} <small>({t.charadesEndTurnNote})</small></button>
+        <button type="button" className="ch-row" onClick={onEndGame}>{t.charadesEndGame} <small>({t.charadesEndGameNote})</small></button>
       </div>
     </>
   );

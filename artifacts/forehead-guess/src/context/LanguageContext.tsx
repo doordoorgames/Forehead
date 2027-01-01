@@ -6,17 +6,22 @@ const readLanguage = (): Lang => (document.cookie.match(/(?:^|;\s*)dordor_lang=(
 interface LanguageContextValue {
   lang: Lang;
   setLang: (l: Lang) => void;
+  /** Inside a room everybody reads the room's language; their own choice stays saved. */
+  setRoomLang: (l: Lang | null) => void;
   t: Translations;
 }
 
 const LanguageContext = createContext<LanguageContextValue>({
   lang: 'en',
   setLang: () => {},
+  setRoomLang: () => {},
   t: translations.en,
 });
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(readLanguage);
+  const [ownLang, setLangState] = useState<Lang>(readLanguage);
+  const [roomLang, setRoomLang] = useState<Lang | null>(null);
+  const lang = roomLang ?? ownLang;
 
   const setLang = (l: Lang) => {
     document.cookie = `dordor_lang=${l}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol === "https:" ? "; Secure" : ""}${/(^|\.)dordor\.games$/.test(location.hostname) ? "; Domain=dordor.games" : ""}`;
@@ -44,7 +49,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   return (
-    <LanguageContext.Provider value={{ lang, setLang, t: translations[lang] }}>
+    <LanguageContext.Provider value={{ lang, setLang, setRoomLang, t: translations[lang] }}>
       {children}
     </LanguageContext.Provider>
   );

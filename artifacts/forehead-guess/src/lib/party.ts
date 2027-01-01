@@ -33,6 +33,9 @@ interface DordorParty {
   toDordor(): boolean;
   /** The admin already said yes to one token on dordor.games. True once. */
   agreed?(): boolean;
+  /** The language of the game on screen, when it is not the phone's own. */
+  lang?: 'ar' | 'en';
+  refresh?(): void;
   away(): string[];
   ready(): boolean;
   waitingText(): string;

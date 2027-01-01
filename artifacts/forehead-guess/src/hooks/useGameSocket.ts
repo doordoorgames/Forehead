@@ -37,6 +37,7 @@ export interface RoomState {
   code: string;
   status: 'waiting' | 'countdown' | 'word_display' | 'reveal' | 'finished' | 'character_playing' | 'charades_playing' | 'dykm_playing';
   mode: 'forehead' | 'character' | 'charades' | 'dykm';
+  lang?: 'ar' | 'en';
   categoryId: number | null;
   categoryName: string | null;
   hostReconnecting?: boolean;
@@ -350,6 +351,10 @@ export function useGameSocket(roomCode: string, playerId: number | null, playerN
     sendMessage('charadesStart', { roomCode });
   }, [roomCode, sendMessage]);
 
+  const charadesLang = useCallback((lang: 'ar' | 'en') => {
+    sendMessage('charadesLang', { roomCode, lang });
+  }, [roomCode, sendMessage]);
+
   const charadesNext = useCallback(() => {
     sendMessage('charadesNext', { roomCode });
   }, [roomCode, sendMessage]);
@@ -413,6 +418,7 @@ export function useGameSocket(roomCode: string, playerId: number | null, playerN
     gtcSubmitGuess,
     gtcCrownWinner,
     charadesStart,
+    charadesLang,
     charadesNext,
     charadesEndGame,
     charadesBackToLobby,

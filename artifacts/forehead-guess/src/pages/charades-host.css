@@ -34,7 +34,7 @@
 .ch.ch :is(h1, p) { font-family: inherit !important; }
 .ch :is(button, a, input, label) { font-family: inherit; font-weight: inherit; letter-spacing: 0; text-transform: none; }
 .ch :is(button, a) { -webkit-tap-highlight-color: transparent; }
-.ch small { color: var(--gold) !important; opacity: 0.8; font-size: 0.68em; }
+.ch small { color: #dcab54 !important; font-size: 0.68em; }
 
 /* ---------- top: corners and title ---------- */
 .ch-top {
@@ -117,11 +117,11 @@ body:has(.ch[dir='ltr']) .dp-tab::after { left: auto; right: 0; scale: -1 1; }
     linear-gradient(90deg, transparent 5%, rgb(var(--night) / 0.62) 35%, rgb(var(--night) / 0.62) 65%, transparent 95%);
 }
 .ch-row:is(:active, :focus-visible), .ch-corner:is(:active, :focus-visible), .ch-code:focus-visible { color: var(--gold); outline: none; }
-.ch-row:disabled { color: rgb(255 246 223 / 0.45); cursor: default; }
+.ch-row:disabled { color: #a89a94; cursor: default; }
 @media (hover: hover) { .ch-row:not(:disabled):hover, .ch-corner:hover { color: var(--gold); } }
 
-/* the note in brackets: white, at a third of its strength */
-.ch .ch-row small { color: #fff !important; opacity: 0.33; font-size: 0.82em; }
+/* the note in brackets: a third as strong as the white. Solid, never see-through: overlapping Arabic letters would show. */
+.ch .ch-row small { color: #84747f !important; font-size: 0.82em; }
 
 /* ---------- clock ---------- */
 .ch-time { display: grid; justify-items: center; gap: 8px; margin-top: 6px; line-height: 1; }
@@ -137,7 +137,7 @@ body:has(.ch[dir='ltr']) .dp-tab::after { left: auto; right: 0; scale: -1 1; }
 
 /* ---------- middle ---------- */
 .ch-mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 18px 20px; }
-.ch-small { font-size: 1.2rem; opacity: 0.9; }
+.ch-small { font-size: 1.2rem; color: #f0e4cf; }
 .ch-name { font-size: clamp(2.6rem, 13vw, 4.4rem); line-height: 1.15; overflow-wrap: anywhere; }
 .ch-next { font-size: 1.5rem; color: var(--gold); }
 .ch .ch-foot { margin: auto 0 calc(26px + env(safe-area-inset-bottom)); padding: 0 20px; font-size: 1.5rem; }
@@ -189,7 +189,7 @@ body:has(.ch[dir='ltr']) .dp-tab::after { left: auto; right: 0; scale: -1 1; }
   min-height: 44px;
   padding: 4px 16px 0;
   border: 0;
-  color: rgb(255 246 223 / 0.5);
+  color: #b8aaa4;
   font-size: 1.4rem;
   line-height: 1;
   cursor: pointer;
@@ -235,7 +235,7 @@ body:has(.ch[dir='ltr']) .dp-tab::after { left: auto; right: 0; scale: -1 1; }
 }
 .ch-entry label { font-size: 1.2rem; color: var(--gold); }
 .ch-entry input:focus-visible { outline: none; box-shadow: none; background-size: 100% 4px, auto; }
-.ch-entry input::placeholder { color: rgb(255 246 223 / 0.5); }
+.ch-entry input::placeholder { color: #a89a94; }
 
 /* pop-ups: the same night sky, and the same stacked rows */
 body:has(.ch) [role='alertdialog'] {
@@ -329,7 +329,8 @@ body:has(.ch) .dp-foot .dp-yn {
   background: var(--line) top / 100% 2px no-repeat;
 }
 body:has(.ch) .dp-foot > .dp-yn:last-child { background: var(--line) top / 100% 2px no-repeat, var(--line) bottom / 100% 2px no-repeat; }
-body:has(.ch) .dp-panel .dp-new small { color: #fff; opacity: 0.33; }
+body:has(.ch) .dp-panel .dp-new small { color: #84747f; opacity: 1; }
+body:has(.ch) .dp-p.away :is(.dp-name, .dp-state) { color: #a89a94; opacity: 1; }
 
 @media (max-width: 359px) { body:has(.ch) .dp-tab::before { display: none; } }
 

@@ -1,105 +1,65 @@
 import './charades-host.css';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Loader2, Copy, Check } from 'lucide-react';
 import { useLang } from '@/context/LanguageContext';
-import charadesBg from '@assets/125A4A6F-F984-4E1F-896A-FB167CA28D94_1782571007086.png';
+import { BackArrow } from '@/components/BackArrow';
 import type { RoomState } from '@/hooks/useGameSocket';
 import RoomJoinQR from '@/components/RoomJoinQR';
 import PartyPlayers from '@/components/PartyPlayers';
 import RoundOver from '@/components/RoundOver';
 import { useParty } from '@/lib/party';
-import { CHARADES_LOBBY_TEXT, CHARADES_LOBBY_BOX_SHADOW } from '@/lib/charades-lobby-style';
-
-// ─── CHARADES COLOR PALETTE ───────────────────────────────────────────────────
-const ORANGE = '#d4540a';      // burnt orange
-const PINK   = '#e84d7a';      // warm pink
-
-// Sharp white text shadow — no blur, no glow
-const SHARP = '0.04em 0.04em 0px #fff';
 
 const TURN_DURATION = 60;
 
-// ─── HOURGLASS TIMER ──────────────────────────────────────────────────────────
+// ─── SHARED PIECES ────────────────────────────────────────────────────────────
 
-function HourglassTimer({ seconds, total = TURN_DURATION, host = false }: { seconds: number; total?: number; host?: boolean }) {
-  const radius = 42;
-  const circ = 2 * Math.PI * radius;
-  const progress = seconds / total;
-  const dashOffset = circ * (1 - progress);
-
-  const arcColor = '#ff6858';
-  const isUrgent = seconds <= 10;
-
+/** Corner button (back), the title, and a free corner where the party's "Players" button sits. */
+function Top({ title, onBack, backLabel, t }: { title: string; onBack?: () => void; backLabel?: string; t: any }) {
   return (
-    <div className="flex flex-col items-center gap-1">
-      <div
-        className="relative"
-        style={{ width: 110, height: 110 }}
-      >
-        <svg
-          width="110"
-          height="110"
-          viewBox="0 0 100 100"
-          style={{ transform: 'rotate(-90deg)' }}
-        >
-          {/* Track */}
-          <circle
-            cx="50" cy="50" r={radius}
-            fill="none"
-            stroke="rgba(0,0,0,0.12)"
-            strokeWidth="9"
-          />
-          {/* Progress arc */}
-          <circle
-            cx="50" cy="50" r={radius}
-            fill="none"
-            stroke={arcColor}
-            strokeWidth="9"
-            strokeLinecap="round"
-            strokeDasharray={`${circ}`}
-            strokeDashoffset={`${dashOffset}`}
-            style={{ transition: 'stroke-dashoffset 1s linear, stroke 0.4s ease' }}
-          />
-        </svg>
+    <header className="ch-top">
+      {onBack ? <button type="button" className="ch-corner" onClick={onBack} aria-label={backLabel}><BackArrow />{t.back}</button> : <span />}
+      <h1>{title}</h1>
+      <span />
+    </header>
+  );
+}
 
-        {/* Center — black number, white shadow */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span
-            className="text-4xl font-black tabular-nums leading-none"
-            style={{ color: host ? '#fff' : '#000', textShadow: host ? '3px 3px #151020' : SHARP }}
-          >
-            {seconds}
-          </span>
+function Clock({ seconds, timesUp, wordNumber, t }: { seconds: number; timesUp: boolean; wordNumber: number; t: any }) {
+  return (
+    <div className="ch-time">
+      {timesUp ? <p className="ch-up">{t.charadesTimesUp}</p> : (
+        <div className={seconds <= 10 ? 'ch-clock is-last' : 'ch-clock'}>
+          <svg viewBox="0 0 120 120" aria-hidden="true">
+            <circle className="track" cx="60" cy="60" r="55" />
+            <circle className="left" cx="60" cy="60" r="55" pathLength={TURN_DURATION} strokeDasharray={`${seconds} ${TURN_DURATION}`} />
+          </svg>
+          <b>{seconds}</b>
         </div>
-      </div>
-
-      {/* Urgency pulse text */}
-      {!host && isUrgent && seconds > 0 && (
-        <span
-          className="text-xs font-black tracking-widest uppercase"
-          style={{
-            color: '#000',
-            textShadow: SHARP,
-            animation: 'urgency-pulse 0.5s ease-in-out infinite alternate',
-          }}
-        >
-          Hurry!
-        </span>
       )}
-
-      <style>{`
-        @keyframes hourglass-flip {
-          0%   { transform: rotate(0deg); }
-          50%  { transform: rotate(180deg); }
-          100% { transform: rotate(180deg); }
-        }
-        @keyframes urgency-pulse {
-          from { opacity: 0.5; transform: scale(0.95); }
-          to   { opacity: 1;   transform: scale(1.05); }
-        }
-      `}</style>
+      <p>{t.charadesWordNumber} {wordNumber}</p>
     </div>
   );
+}
+
+/** The word, written on the card in the player's hands. It shrinks until it fits the card. */
+function HeldWord({ word }: { word: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = box.current, text = el?.firstElementChild as HTMLElement | null;
+      if (!el || !text) return;
+      const card = el.parentElement!.clientWidth;
+      for (let size = 0.094; size >= 0.03; size -= 0.004) {
+        el.style.fontSize = `${card * size}px`;
+        if (text.offsetHeight <= el.clientHeight && text.scrollWidth <= el.clientWidth) break;
+      }
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, [word]);
+  return <div className="ch-hands"><div><div className="ch-word" ref={box} dir="auto"><span>{word}</span></div></div></div>;
 }
 
 // ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
@@ -125,27 +85,16 @@ interface CharadesRoomProps {
 export default function CharadesRoom({ code, playerId, roomState, socket, onGoHome }: CharadesRoomProps) {
   const { t, lang } = useLang();
   const isAr = lang === 'ar';
-  const fontStyle = isAr ? { fontFamily: "'Marhey', sans-serif", fontWeight: 800 } : { fontFamily: "'Patrick Hand', cursive" };
 
   const status = roomState?.status ?? 'waiting';
 
+  // The hands are ready before the first word, so nothing pops in.
+  useEffect(() => { new Image().src = '/charades-hands.webp'; }, []);
+
 
   return (
-    <div
-      className="charades-playbook min-h-[100dvh] flex flex-col relative overflow-hidden"
-      dir={isAr ? 'rtl' : 'ltr'}
-      style={{
-        backgroundImage: `url(${charadesBg})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center top',
-      }}
-    >
-
-      {socket.error && (
-        <div className="fixed top-0 left-0 right-0 z-50 bg-[#a855f7] text-white p-3 text-center font-bold text-lg">
-          {socket.error}
-        </div>
-      )}
+    <div className="ch" dir={isAr ? 'rtl' : 'ltr'}>
+      {socket.error && <div className="ch-error">{socket.error}</div>}
 
       {status === 'waiting' && roomState && (
         <CharadesLobbyView
@@ -167,12 +116,11 @@ export default function CharadesRoom({ code, playerId, roomState, socket, onGoHo
           onEndGame={socket.charadesEndGame}
           onBackToLobby={socket.charadesBackToLobby}
           t={t}
-          fontStyle={fontStyle}
         />
       )}
 
       {status === 'finished' && (
-        <CharadesFinishedView isHost={!!roomState?.players.find((p) => p.id === playerId)?.isHost} onAnother={socket.playAgain} onGoHome={onGoHome} t={t} fontStyle={fontStyle} />
+        <CharadesFinishedView isHost={!!roomState?.players.find((p) => p.id === playerId)?.isHost} onAnother={socket.playAgain} onGoHome={onGoHome} t={t} />
       )}
     </div>
   );
@@ -204,126 +152,43 @@ function CharadesLobbyView({
   };
 
   return (
-    <div className="charades-lobby relative z-10 flex-1 flex flex-col items-center justify-center p-6 gap-5 max-w-lg mx-auto w-full" style={CHARADES_LOBBY_TEXT}>
-      {/* Title */}
-      <p
-        className="text-lg font-black uppercase tracking-widest"
-        style={CHARADES_LOBBY_TEXT}
-      >
-        {t.charadesLobbyTitle}
-      </p>
-
-      {/* Room code */}
-      <div className="text-center">
-        <p
-          className="text-base font-bold uppercase tracking-widest mb-1"
-          style={CHARADES_LOBBY_TEXT}
-        >
-          {t.roomCodeLabel}
-        </p>
-        <div className="flex items-center justify-center gap-3">
-          <span
-            className="text-5xl font-black tracking-widest leading-none"
-            style={CHARADES_LOBBY_TEXT}
-          >
+    <>
+      <Top title={t.charadesLobbyTitle} t={t} />
+      <div className="ch-mid">
+        <div>
+          <p className="ch-small">{t.roomCodeLabel}</p>
+          <button type="button" className="ch-code" onClick={handleCopy} aria-label={t.roomCodeLabel}>
             {party?.code ?? roomCode}
-          </span>
-          <button
-            onClick={handleCopy}
-            className="p-2 bg-black/10 hover:bg-black/20 transition-colors"
-            style={{ ...CHARADES_LOBBY_TEXT, boxShadow: CHARADES_LOBBY_BOX_SHADOW }}
-          >
-            {copied ? <Check className="w-5 h-5 text-white" /> : <Copy className="w-5 h-5 text-white" />}
+            {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           </button>
         </div>
-      </div>
-
-      <RoomJoinQR roomCode={roomCode} mode="charades" />
-
-      {/* Players list — transparent */}
-      <div className="w-full">
-        <p
-          className="text-base font-bold uppercase tracking-widest mb-2 text-center"
-          style={CHARADES_LOBBY_TEXT}
-        >
-          {t.players} ({connected.length})
-        </p>
-        {party ? <PartyPlayers roomState={roomState} onKick={onKick} style={CHARADES_LOBBY_TEXT} /> : <ul className="flex flex-col gap-1">
-          {players.map(p => (
-            <li key={p.id} className="flex items-center justify-between px-3 py-1.5" style={{ boxShadow: CHARADES_LOBBY_BOX_SHADOW }}>
-              <span
-                className="font-bold text-base"
-                style={CHARADES_LOBBY_TEXT}
-              >
-                {p.name}
-                {p.id === playerId && (
-                  <span
-                    className="text-base font-black ml-2"
-                    style={CHARADES_LOBBY_TEXT}
-                  >
-                    {t.you}
-                  </span>
-                )}
-              </span>
-              {p.isHost && (
-                <span
-                  className="text-base font-bold"
-                  style={CHARADES_LOBBY_TEXT}
-                >
-                  {t.host}
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>}
-      </div>
-
-      {isHost ? (
-        <div className="w-full space-y-3">
-          <button
-            className="w-full h-14 text-xl font-black transition-opacity"
-            style={{
-              background: canStart ? `linear-gradient(135deg, ${ORANGE}, ${PINK})` : 'rgba(0,0,0,0.12)',
-              border: `2px solid ${canStart ? ORANGE : 'rgba(0,0,0,0.2)'}`,
-              borderRadius: 0,
-              ...CHARADES_LOBBY_TEXT,
-              boxShadow: CHARADES_LOBBY_BOX_SHADOW,
-              opacity: canStart ? 1 : 0.5,
-              cursor: canStart ? 'pointer' : 'not-allowed',
-            }}
-            disabled={!canStart}
-            onClick={onStart}
-          >
-            {t.charadesStartGame}
-          </button>
-          {!canStart && (
-            <p
-              className="text-center text-base"
-              style={CHARADES_LOBBY_TEXT}
-            >
-              {connected.length < 2 ? t.charadesNeedPlayers : party?.waitingText()}
-            </p>
+        <RoomJoinQR roomCode={roomCode} mode="charades" />
+        <div className="ch-players">
+          <p className="ch-small">{t.players} ({connected.length})</p>
+          {party ? <PartyPlayers roomState={roomState} onKick={onKick} /> : (
+            <ul>
+              {players.map(p => (
+                <li key={p.id}>{p.name} {p.id === playerId && <small>{t.you}</small>} {p.isHost && <small>{t.host}</small>}</li>
+              ))}
+            </ul>
           )}
         </div>
-      ) : (
-        <div className="flex flex-col items-center gap-2">
-          <Loader2 className="w-8 h-8 animate-spin" style={{ color: '#FFFFFF' }} />
-          <p
-            className="font-bold"
-            style={CHARADES_LOBBY_TEXT}
-          >
-            {t.charadesWaitingToStart}
-          </p>
+        {!isHost && <p className="ch-wait"><Loader2 className="animate-spin" aria-hidden="true" />{t.charadesWaitingToStart}</p>}
+        {isHost && !canStart && <p className="ch-wait">{connected.length < 2 ? t.charadesNeedPlayers : party?.waitingText()}</p>}
+      </div>
+      {isHost && (
+        <div className="ch-stack">
+          <button type="button" className="ch-row" disabled={!canStart} onClick={onStart}>{t.charadesStartGame}</button>
         </div>
       )}
-    </div>
+    </>
   );
 }
 
 // ─── GAME VIEW (timer logic lives here) ───────────────────────────────────────
 
 function CharadesGameView({
-  playerId, roomState, charadesState, onNext, onEndGame, onBackToLobby, t, fontStyle,
+  playerId, roomState, charadesState, onNext, onEndGame, onBackToLobby, t,
 }: {
   playerId: number;
   roomState: RoomState | null;
@@ -332,7 +197,6 @@ function CharadesGameView({
   onEndGame: () => void;
   onBackToLobby: () => void;
   t: any;
-  fontStyle: object;
 }) {
   const [timeLeft, setTimeLeft] = useState(TURN_DURATION);
   const [timesUp, setTimesUp] = useState(false);
@@ -380,13 +244,11 @@ function CharadesGameView({
 
   if (!charadesState) {
     return (
-      <div className="relative z-10 flex-1 flex items-center justify-center">
-        <Loader2 className="w-16 h-16 animate-spin" style={{ color: ORANGE }} />
-      </div>
+      <div className="ch-mid"><Loader2 className="ch-spin animate-spin" /></div>
     );
   }
 
-  const { isHost, isPerformer, performerName, nextPerformerName, word, wordNumber, totalWords } = charadesState;
+  const { isHost, isPerformer, performerName, nextPerformerName, word, wordNumber } = charadesState;
 
   // Host always gets End Turn — check isHost first.
   // When host is also performer, HostGameView shows the word.
@@ -413,11 +275,9 @@ function CharadesGameView({
       <PerformerView
         word={word}
         wordNumber={wordNumber}
-        totalWords={totalWords}
         timeLeft={timeLeft}
         timesUp={timesUp}
         t={t}
-        fontStyle={fontStyle}
       />
     );
   }
@@ -426,76 +286,25 @@ function CharadesGameView({
     <SpectatorView
       performerName={performerName}
       wordNumber={wordNumber}
-      totalWords={totalWords}
       timeLeft={timeLeft}
       timesUp={timesUp}
       t={t}
-      fontStyle={fontStyle}
     />
   );
 }
 
 // ─── PERFORMER VIEW ───────────────────────────────────────────────────────────
 
-function PerformerView({ word, wordNumber, totalWords, timeLeft, timesUp, t, fontStyle }: {
-  word?: string; wordNumber: number; totalWords: number;
-  timeLeft: number; timesUp: boolean;
-  t: any; fontStyle: object;
+function PerformerView({ word, wordNumber, timeLeft, timesUp, t }: {
+  word?: string; wordNumber: number; timeLeft: number; timesUp: boolean; t: any;
 }) {
   return (
-    <div className="charades-stage relative z-10 flex-1 flex flex-col items-center justify-center gap-5 p-6 text-center select-none">
-      {/* Word counter */}
-      <span
-        className="text-xs font-black uppercase tracking-widest"
-        style={{ color: '#000', textShadow: SHARP, ...fontStyle }}
-      >
-        {t.charadesWordNumber} {wordNumber}
-      </span>
-
-      {/* Your turn label */}
-      <div>
-        <p
-          className="text-3xl font-black mb-1"
-          style={{ color: '#000', textShadow: SHARP, ...fontStyle }}
-        >
-          {t.charadesYourTurn}
-        </p>
-        <p
-          className="text-base"
-          style={{ color: '#000', textShadow: SHARP, ...fontStyle }}
-        >
-          {t.charadesPerformWord}
-        </p>
-      </div>
-
-      {/* Timer */}
-      {!timesUp ? (
-        <HourglassTimer seconds={timeLeft} host />
-      ) : (
-        <p
-          className="text-4xl font-black"
-          style={{ color: '#000', textShadow: SHARP, ...fontStyle }}
-        >
-          {t.charadesTimesUp}
-        </p>
-      )}
-
-      {/* The word — 18pt */}
-      <div
-        className="font-black text-center leading-snug px-4 break-words"
-        style={{
-          fontSize: '18pt',
-          color: '#000',
-          textShadow: SHARP,
-          maxWidth: '90vw',
-          fontFamily: (fontStyle as any).fontFamily || undefined,
-          opacity: timesUp ? 0.4 : 1,
-          transition: 'opacity 0.5s',
-        }}
-      >
-        {word ?? '...'}
-      </div>
-    </div>
+    <>
+      <HeldWord word={word ?? '…'} />
+      <Top title={t.charadesYourTurn} t={t} />
+      <Clock seconds={timeLeft} timesUp={timesUp} wordNumber={wordNumber} t={t} />
+      <p className="ch-foot">{t.charadesPerformWord}</p>
+    </>
   );
 }
 
@@ -513,126 +322,56 @@ function HostGameView({
   t: any;
 }) {
   return (
-    <div className="charades-host relative z-10 flex-1 flex flex-col justify-center w-full mx-auto text-center">
-        <h1 className="charades-plate charades-host-title">
-          {isPerformer ? t.charadesYourTurn : t.charadesAdminLabel}
-        </h1>
-      <div className="charades-host-clock">
-        {timesUp ? (
-          <p className="charades-time-up">{t.charadesTimesUp}</p>
-        ) : (
-          <HourglassTimer seconds={timeLeft} host />
-        )}
-        <p className="charades-plate charades-word-number">
-          {t.charadesWordNumber} {wordNumber}
-        </p>
-      </div>
-
-      <div className="charades-host-players">
-        <div className="charades-player">
-          <p className="charades-plate charades-player-label">
-            {isPerformer ? t.charadesPerformWord : t.charadesCurrentPerformer}
-          </p>
-          <p className="charades-plate charades-player-name" dir="auto">
-            {isPerformer ? word ?? '...' : performerName}
-          </p>
-        </div>
-        {nextPerformerName && nextPerformerName !== performerName && (
-          <div className="charades-player">
-            <p className="charades-plate charades-player-label">{t.charadesUpNext}</p>
-            <p className="charades-plate charades-player-name" dir="auto">{nextPerformerName}</p>
+    <>
+      {isPerformer && <HeldWord word={word ?? '…'} />}
+      <Top title={isPerformer ? t.charadesYourTurn : t.charadesLobbyTitle} onBack={onBackToLobby} backLabel={t.backToLobby} t={t} />
+      <Clock seconds={timeLeft} timesUp={timesUp} wordNumber={wordNumber} t={t} />
+      <div className="ch-mid">
+        {!isPerformer && (
+          <div>
+            <p className="ch-small">{t.charadesCurrentPerformer}</p>
+            <p className="ch-name" dir="auto">{performerName}</p>
           </div>
         )}
+        {!isPerformer && nextPerformerName && nextPerformerName !== performerName && (
+          <p className="ch-next">{t.charadesUpNext}: <bdi>{nextPerformerName}</bdi></p>
+        )}
       </div>
-
-      <div className="charades-host-actions">
-        <button type="button" className="charades-plate charades-end-turn" onClick={onNext}>
-          {t.charadesEndTurn}
-        </button>
-        <div className="charades-secondary-actions">
-          <button type="button" className="charades-plate" onClick={onBackToLobby}>
-            {t.backToLobby}
-          </button>
-          <button type="button" className="charades-plate charades-end-game" onClick={onEndGame}>
-            {t.charadesEndGame}
-          </button>
-        </div>
+      <div className="ch-stack">
+        <button type="button" className="ch-row" onClick={onNext}>{t.charadesEndTurn}</button>
+        <button type="button" className="ch-row" onClick={onEndGame}>{t.charadesEndGame}</button>
       </div>
-    </div>
+    </>
   );
 }
 
+// ─── SPECTATOR VIEW ───────────────────────────────────────────────────────────
 
-function SpectatorView({ performerName, wordNumber, totalWords, timeLeft, timesUp, t, fontStyle }: {
-  performerName: string; wordNumber: number; totalWords: number;
-  timeLeft: number; timesUp: boolean;
-  t: any; fontStyle: object;
+function SpectatorView({ performerName, wordNumber, timeLeft, timesUp, t }: {
+  performerName: string; wordNumber: number; timeLeft: number; timesUp: boolean; t: any;
 }) {
-  const watchingTitle = (t.charadesWatchingTitle as string).replace('{name}', performerName);
-
   return (
-    <div className="charades-stage relative z-10 flex-1 flex flex-col items-center justify-center p-6 text-center gap-5">
-      {/* Word counter */}
-      <span
-        className="text-xs font-black uppercase tracking-widest"
-        style={{ color: '#000', textShadow: SHARP, ...fontStyle }}
-      >
-        {t.charadesWordNumber} {wordNumber}
-      </span>
-
-      {/* Performer name */}
-      <div>
-        <p
-          className="font-black leading-tight"
-          style={{
-            fontSize: 'clamp(26px, 7vw, 56px)',
-            color: '#000',
-            textShadow: SHARP,
-            ...fontStyle,
-          }}
-        >
-          {watchingTitle}
-        </p>
-        <p
-          className="text-base mt-2"
-          style={{ color: '#000', textShadow: SHARP, ...fontStyle }}
-        >
-          {t.charadesWatchingDesc}
-        </p>
+    <>
+      <Top title={t.charadesLobbyTitle} t={t} />
+      <Clock seconds={timeLeft} timesUp={timesUp} wordNumber={wordNumber} t={t} />
+      <div className="ch-mid">
+        <div>
+          <p className="ch-name">{(t.charadesWatchingTitle as string).replace('{name}', performerName)}</p>
+          <p className="ch-small">{t.charadesWatchingDesc}</p>
+        </div>
       </div>
-
-      {/* Timer */}
-      {!timesUp ? (
-        <HourglassTimer seconds={timeLeft} host />
-      ) : (
-        <p
-          className="text-3xl font-black"
-          style={{ color: '#000', textShadow: SHARP, ...fontStyle }}
-        >
-          {t.charadesTimesUp}
-        </p>
-      )}
-    </div>
+    </>
   );
 }
 
 // ─── FINISHED VIEW ────────────────────────────────────────────────────────────
 
-function CharadesFinishedView({ isHost, onAnother, onGoHome, t, fontStyle }: { isHost: boolean; onAnother: () => void; onGoHome: () => void; t: any; fontStyle: object }) {
+function CharadesFinishedView({ isHost, onAnother, onGoHome, t }: { isHost: boolean; onAnother: () => void; onGoHome: () => void; t: any }) {
   return (
-    <div className="charades-stage relative z-10 flex-1 flex flex-col items-center justify-center gap-6 p-6 text-center">
-      <h1
-        className="font-black"
-        style={{
-          fontSize: 'clamp(40px, 10vw, 80px)',
-          color: '#000',
-          textShadow: SHARP,
-          ...fontStyle,
-        }}
-      >
-        {t.gameOver}
-      </h1>
-      <RoundOver isHost={isHost} onAnother={onAnother} onGoHome={onGoHome} text={{ color: '#000', ...fontStyle }} primary={{ background: '#ffcf24' }} secondary={{ background: '#ff9d5c' }} />
-    </div>
+    <>
+      <Top title={t.charadesLobbyTitle} t={t} />
+      <div className="ch-mid"><p className="ch-name">{t.gameOver}</p></div>
+      <RoundOver stacked isHost={isHost} onAnother={onAnother} onGoHome={onGoHome} />
+    </>
   );
 }

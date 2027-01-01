@@ -1,285 +1,334 @@
-.charades-host {
-  --ink: #100c18;
-  --ivory: #fff6df;
-  --yellow: #ffcc10;
-  max-width: 34rem;
-  padding: 2rem 20px;
-  gap: 24px;
-  color: white;
-  font-family: system-ui, sans-serif;
-  font-weight: 900;
-}
+/* Charades: a sunset, gold lines and the Dordor font.
+   - corner buttons: one gold line that starts thick at the screen's edge and fades towards the centre
+   - every other button: full-width rows of one size, stacked, with gold lines between them
+   No boxes, no outlines, no shadows. */
 
-.charades-host-clock,
-.charades-host-players,
-.charades-host-actions {
-  display: grid;
-  gap: 14px;
-  min-width: 0;
-}
-
-.charades-host-clock {
-  justify-items: center;
-  gap: 8px;
-}
-
-.charades-plate {
-  --plate: var(--ivory);
+.ch {
+  --gold: #ffc85a;
+  --cream: #fff6df;
+  --night: 20 13 58;
+  --font: Lalezar, 'Baloo Bhaijaan 2', Tahoma, sans-serif;
   position: relative;
   isolation: isolate;
-  padding: 8px 16px;
-  color: var(--ink);
-  line-height: 1.15;
-  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow: hidden;
+  overflow: clip;
+  color: var(--cream);
+  font: 400 1.25rem/1.25 var(--font);
+  text-align: center;
+  background: rgb(var(--night)) url('/charades-sky.webp') center / cover no-repeat;
 }
-
-.charades-plate::before {
+.ch::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  transform: skewX(-10deg);
-  background: var(--plate);
-  border: 3px solid var(--ink);
-  box-shadow: 4px 5px var(--ink);
+  background: linear-gradient(rgb(var(--night) / 0.86), rgb(var(--night) / 0.5) 34%, rgb(var(--night) / 0.5) 60%, rgb(var(--night) / 0.9));
 }
-
-.charades-host-title,
-.charades-word-number {
-  --plate: var(--yellow);
-  font-size: 1rem;
+.ch:has(.ch-hands)::before {
+  background: linear-gradient(rgb(var(--night) / 0.8), transparent 30%, transparent 72%, rgb(var(--night) / 0.9) 94%);
 }
+.ch :is(h1, p, ul) { margin: 0; padding: 0; list-style: none; letter-spacing: 0; text-transform: none; }
+.ch.ch :is(h1, p) { font-family: inherit !important; }
+.ch :is(button, a, input, label) { font-family: inherit; font-weight: inherit; letter-spacing: 0; text-transform: none; }
+.ch :is(button, a) { -webkit-tap-highlight-color: transparent; }
+.ch small { color: var(--gold) !important; opacity: 0.8; font-size: 0.68em; }
 
-.charades-time-up {
-  color: white;
-  text-shadow: 2px 2px var(--ink);
+/* ---------- top: corners and title ---------- */
+.ch-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 50px;
+  margin-top: max(10px, env(safe-area-inset-top));
 }
-
-.charades-player {
-  width: min(100%, 24rem);
-  margin-inline: auto;
-  padding-inline: 8px;
-  text-align: start;
-}
-
-.charades-player-label {
-  --plate: var(--ink);
-  width: fit-content;
-  max-width: 100%;
-  color: white;
-  font-size: .75rem;
-}
-
-.charades-player-name {
-  font-size: clamp(1.125rem, 5vw, 1.625rem);
-  text-align: center;
-}
-
-.charades-host-actions button {
+.ch-top h1 { color: var(--gold); font-size: 1.6rem; font-weight: 400; line-height: 1; padding-top: 4px; }
+.ch:dir(ltr) .ch-top h1 { font-size: min(1.5rem, 5.1vw); }
+.ch-corner {
+  position: relative;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 2px 18px 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font-size: 1.25rem;
+  line-height: 1;
+  text-decoration: none;
   cursor: pointer;
-  min-width: 0;
-  min-height: 48px;
-  font-size: .875rem;
 }
+.ch-corner.is-end { justify-self: end; }
+.ch-arrow { width: 22px; height: 17px; margin-top: -3px; }
+.ch:dir(rtl) .ch-arrow { scale: -1 1; }
 
-.charades-host-actions button:focus-visible {
-  outline: 3px solid white;
-  outline-offset: 5px;
-}
-
-.charades-host-actions button:active {
-  translate: 2px 2px;
-}
-
-.charades-host-actions .charades-end-turn {
-  --plate: var(--yellow);
-  min-height: 56px;
-  font-size: clamp(1.375rem, 6vw, 2rem);
-}
-
-.charades-end-turn::before {
-  background: radial-gradient(var(--ink) 1px, transparent 1.3px) right center / 7px 7px,
-    var(--plate);
-  background-size: 7px 7px, auto;
-}
-
-.charades-end-turn::after {
+.ch-corner::after,
+body:has(.ch) .dp-tab::after {
   content: '';
   position: absolute;
-  inset: 3px 16% 3px 4px;
-  z-index: -1;
-  background: var(--plate);
-  transform: skewX(-10deg);
+  bottom: 0;
+  left: 0;
+  width: min(36vw, 190px);
+  height: 5px;
+  background: linear-gradient(90deg, #ffc85a 18%, rgb(255 200 90 / 0.55) 55%, transparent);
+  clip-path: polygon(0 0, 100% 42%, 100% 58%, 0 100%);
+  transition: width 0.25s;
 }
+.ch:dir(rtl) .ch-corner:not(.is-end)::after,
+.ch:dir(ltr) .ch-corner.is-end::after,
+body:has(.ch[dir='ltr']) .dp-tab::after { left: auto; right: 0; scale: -1 1; }
+:is(.ch-corner, .dp-tab):active::after { width: min(46vw, 240px) !important; }
 
-.charades-secondary-actions {
+/* ---------- bottom: one size, one over the other ---------- */
+.ch-stack {
+  --row: 66px;
+  --text: 1.8rem;
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  grid-auto-rows: var(--row);
+  width: min(100%, 560px);
+  margin: auto auto 0;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom));
 }
-
-.charades-end-game {
-  --plate: #ca1238;
-  color: white;
+.ch-stack:has(> :nth-child(3)) { --row: 58px; --text: 1.6rem; }
+.ch-stack:has(> :nth-child(5)) { --row: 48px; --text: 1.35rem; }
+.ch-row {
+  --line: linear-gradient(90deg, transparent 5%, #ffc85a 33%, #ffc85a 67%, transparent 95%);
+  width: 100%;
+  padding: 5px 24px 0;
+  border: 0;
+  color: var(--cream);
+  font-size: var(--text);
+  line-height: 1;
+  cursor: pointer;
+  background:
+    var(--line) top / 100% 2px no-repeat,
+    linear-gradient(90deg, transparent 5%, rgb(var(--night) / 0.62) 35%, rgb(var(--night) / 0.62) 65%, transparent 95%);
+  transition: color 0.2s, letter-spacing 0.2s;
 }
-
-.charades-host:dir(ltr) .charades-plate {
-  font-style: italic;
-  text-transform: uppercase;
+.ch-row:last-child {
+  background:
+    var(--line) top / 100% 2px no-repeat,
+    var(--line) bottom / 100% 2px no-repeat,
+    linear-gradient(90deg, transparent 5%, rgb(var(--night) / 0.62) 35%, rgb(var(--night) / 0.62) 65%, transparent 95%);
 }
+.ch-row:is(:active, :focus-visible), .ch-corner:is(:active, :focus-visible), .ch-code:focus-visible { color: var(--gold); outline: none; }
+.ch-row:disabled { color: rgb(255 246 223 / 0.45); cursor: default; }
+@media (hover: hover) { .ch-row:not(:disabled):hover, .ch-corner:hover { color: var(--gold); } }
 
-.charades-playbook {
-  --ink: #100c18;
-  --ivory: #fff6df;
-  --yellow: #ffcc10;
-  font-family: system-ui, sans-serif;
-  color: white;
+/* ---------- clock ---------- */
+.ch-time { display: grid; justify-items: center; gap: 8px; margin-top: 6px; line-height: 1; }
+.ch-clock { position: relative; display: grid; place-items: center; width: clamp(84px, 14svh, 120px); aspect-ratio: 1; }
+.ch-clock svg { position: absolute; inset: 0; rotate: -90deg; }
+.ch-clock circle { fill: none; stroke-width: 6; }
+.ch-clock .track { fill: rgb(var(--night) / 0.6); stroke: rgb(255 246 223 / 0.22); }
+.ch-clock .left { stroke: var(--gold); transition: stroke-dasharray 1s linear; }
+.ch-clock b { position: relative; padding-top: 0.1em; font-size: clamp(2.6rem, 7.6svh, 3.9rem); font-weight: 400; line-height: 1; font-variant-numeric: tabular-nums; }
+.ch-clock.is-last .left { stroke: #ff7a5c; }
+.ch-clock.is-last b { color: #ff9a80; }
+.ch-up { min-height: 84px; display: grid; place-items: center; color: var(--gold); font-size: 2.4rem; }
+
+/* ---------- middle ---------- */
+.ch-mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 18px 20px; }
+.ch-small { font-size: 1.2rem; opacity: 0.9; }
+.ch-name { font-size: clamp(2.6rem, 13vw, 4.4rem); line-height: 1.15; overflow-wrap: anywhere; }
+.ch-next { font-size: 1.5rem; color: var(--gold); }
+.ch .ch-foot { margin: auto 0 calc(26px + env(safe-area-inset-bottom)); padding: 0 20px; font-size: 1.5rem; }
+.ch-spin { width: 56px; height: 56px; color: var(--gold); }
+.ch-error { position: fixed; z-index: 50; inset: 0 0 auto; padding: max(12px, env(safe-area-inset-top)) 16px 12px; background: #5a1030; font-size: 1.15rem; }
+
+/* ---------- the word, in the player's hands ---------- */
+.ch-hands { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+.ch-hands > div {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 56.3dvh);
+  aspect-ratio: 941 / 1672;
+  translate: -50% -50%;
+  background: url('/charades-hands.webp') center / 100% 100% no-repeat;
 }
-
-.charades-playbook:dir(ltr) .charades-plate {
-  font-style: italic;
-  text-transform: uppercase;
-}
-
-.charades-entry {
-  min-height: 100dvh;
+.ch-word {
+  position: absolute;
+  left: 24.4%;
+  top: 42.2%;
+  width: 39.6%;
+  height: 9.6%;
   display: grid;
   place-items: center;
-  background-size: cover;
-  background-position: center;
-  padding: 96px 24px 36px;
+  rotate: -11.4deg;
+  color: #35130c;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.ch-word span { max-width: 100%; padding-top: 0.08em; }
+/* wide screens: the picture is a phone picture, so the card stands alone over the sunset */
+@media (min-aspect-ratio: 4 / 5) {
+  .ch-hands > div { width: 78dvh; max-width: 92vw; background: none; }
+  .ch-word {
+    left: 10%;
+    top: 44%;
+    width: 80%;
+    height: 15%;
+    rotate: -3deg;
+    background: linear-gradient(175deg, #ffeac6, #f1d3a4 65%, #e8c491);
+  }
 }
 
-.charades-entry-panel,
-.charades-entry-panel form {
-  display: grid;
-  gap: 18px;
-  width: 100%;
+/* ---------- lobby ---------- */
+.ch-code { display: inline-flex; align-items: center; gap: 12px; padding: 0 6px; border: 0; background: none; color: var(--cream); font-size: 3.6rem; line-height: 1.15; cursor: pointer; direction: ltr; }
+.ch-code svg { width: 24px; height: 24px; color: var(--gold); margin-top: -8px; }
+.ch-players { width: 100%; }
+.ch-players li { font-size: 1.4rem; line-height: 1.6; overflow-wrap: anywhere; }
+.ch-wait { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--gold); }
+.ch-wait svg { width: 22px; height: 22px; }
+.ch-join { display: grid; justify-items: center; gap: 10px; width: 100%; }
+.ch-join .ch-stack { --row: 46px; --text: 1.25rem; padding: 0; }
+.ch-qr { padding: 10px; background: #fff; line-height: 0; }
+
+/* many players: the list scrolls, the start button stays on screen */
+.ch-mid:has(.ch-players) + .ch-stack { position: sticky; bottom: 0; z-index: 1; }
+.ch-mid:has(.ch-players) + .ch-stack::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -26px -50vw 0;
+  background: linear-gradient(transparent, rgb(var(--night) / 0.97) 26px);
 }
 
-.charades-entry-panel {
-  max-width: 29rem;
-  padding: 24px;
-  background: #171023f2;
-  border: 3px solid var(--ink);
-  box-shadow: 7px 8px var(--ink);
-}
-
-.charades-entry-panel h1 {
-  text-align: center;
-  font-size: clamp(1.25rem, 5vw, 2rem);
-  font-weight: 950;
-}
-
-.charades-entry-panel button {
-  min-height: 48px;
-  font-weight: 900;
-  cursor: pointer;
-}
-
-.charades-entry-panel input {
-  min-height: 48px;
-  background: var(--ivory);
-  color: var(--ink);
-  border: 2px solid var(--ink);
+/* ---------- entry ---------- */
+.ch-entry { flex: 1; display: flex; flex-direction: column; }
+.ch-entry > h1 { margin: auto 0; padding: 24px 20px; color: var(--cream); font-size: clamp(3rem, 16vw, 5rem); font-weight: 400; line-height: 1.1; }
+.ch-entry form { display: grid; gap: 22px; }
+.ch-entry form > :not(.ch-stack) { width: min(100% - 48px, 420px); margin-inline: auto; }
+.ch-entry input {
+  height: 54px;
+  border: 0;
   border-radius: 0;
-  font-size: 1rem;
+  color: var(--cream);
+  font-size: 1.5rem;
+  text-align: center;
+  box-shadow: none;
+  background: linear-gradient(90deg, transparent, #ffc85a 30%, #ffc85a 70%, transparent) bottom / 100% 2px no-repeat, rgb(var(--night) / 0.55);
+}
+.ch-entry label { font-size: 1.2rem; color: var(--gold); }
+.ch-entry input:focus-visible { outline: none; box-shadow: none; background-size: 100% 4px, auto; }
+.ch-entry input::placeholder { color: rgb(255 246 223 / 0.5); }
+
+/* pop-ups: the same night sky, and the same stacked rows */
+body:has(.ch) [role='alertdialog'] {
+  gap: 18px;
+  padding: 26px 0 18px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #fff6df;
+  text-align: center;
+  background: linear-gradient(rgb(20 13 58 / 0.9), rgb(20 13 58 / 0.9)), url('/charades-sky.webp') center / cover no-repeat;
+}
+body:has(.ch) [role='alertdialog'] :is(h2, p, button, div) { font-family: Lalezar, 'Baloo Bhaijaan 2', Tahoma, sans-serif !important; font-weight: 400; letter-spacing: 0; text-align: center; }
+body:has(.ch) [role='alertdialog'] h2 { padding: 0 54px; color: #ffc85a; font-size: 1.6rem; line-height: 1.2; }
+body:has(.ch) [role='alertdialog'] p { padding: 0 24px; color: #fff6df; font-size: 1.15rem; line-height: 1.5; }
+body:has(.ch) [role='alertdialog'] > button { border: 0; border-radius: 0; background: none; color: #ffc85a; font-weight: 400; }
+body:has(.ch) [role='alertdialog'] > div:last-child { display: grid; gap: 0; margin: 0; }
+body:has(.ch) [role='alertdialog'] > div:last-child > button {
+  --line: linear-gradient(90deg, transparent 5%, #ffc85a 33%, #ffc85a 67%, transparent 95%);
+  height: 58px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding-top: 7px;
+  color: #fff6df;
+  font-size: 1.45rem;
+  background: var(--line) top / 100% 2px no-repeat;
+}
+body:has(.ch) [role='alertdialog'] > div:last-child > button:last-child { background: var(--line) top / 100% 2px no-repeat, var(--line) bottom / 100% 2px no-repeat; }
+
+/* messages from the game */
+body:has(.ch) :is(ol, ul) > li[data-state][data-swipe-direction] {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: rgb(20 13 58 / 0.94);
+  color: #fff6df;
+  font-family: Lalezar, 'Baloo Bhaijaan 2', Tahoma, sans-serif;
 }
 
-.charades-entry-panel button:disabled {
-  opacity: .7;
-  cursor: wait;
+/* ---------- the shared "Players" button and panel (party.js), dressed like the game ---------- */
+body:has(.ch) .dp-tab {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  bottom: auto;
+  left: 0;
+  transform: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 50px;
+  padding: 2px 18px 0;
+  background: none;
+  color: #fff6df;
+  font: 400 1.25rem/1 Lalezar, 'Baloo Bhaijaan 2', Tahoma, sans-serif;
+}
+body:has(.ch) .dp-tab[hidden] { display: none; }
+body:has(.ch[dir='ltr']) .dp-tab { left: auto; right: 0; }
+body:has(.ch[dir='rtl']) .dp-tab { flex-direction: row-reverse; }
+body:has(.ch) .dp-tab::before {
+  content: '';
+  width: 27px;
+  height: 21px;
+  margin-top: -4px;
+  background: currentColor;
+  -webkit-mask: var(--people) center / contain no-repeat;
+  mask: var(--people) center / contain no-repeat;
+  --people: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 40'%3E%3Ccircle cx='17' cy='10' r='10'/%3E%3Cpath d='M0 40c0-24 34-24 34 0z'/%3E%3Ccircle cx='39' cy='12' r='7.5'/%3E%3Cpath d='M38 40c0-8-2-12-5-15 9-5 19 1 19 15z'/%3E%3C/svg%3E");
+}
+body:has(.ch) .dp-panel {
+  color: #fff6df;
+  font: 400 20px/1.4 Lalezar, 'Baloo Bhaijaan 2', Tahoma, sans-serif;
+  background: linear-gradient(rgb(20 13 58 / 0.88), rgb(20 13 58 / 0.88)), url('/charades-sky.webp') center / cover no-repeat;
+}
+body:has(.ch) .dp-in { padding-inline: 0; }
+body:has(.ch) .dp-in h2 { color: #ffc85a; font-family: inherit !important; font-weight: 400; }
+body:has(.ch) .dp-panel .dp-foot,
+body:has(.ch) .dp-panel .dp-sure,
+body:has(.ch) .dp-panel .dp-row { display: grid; width: 100%; gap: 0; justify-items: stretch; }
+body:has(.ch) .dp-panel .dp-sure[hidden] { display: none; }
+body:has(.ch) .dp-panel .dp-sure > span { padding: 0 20px 14px; }
+body:has(.ch) .dp-yn { transform: none; background: none; color: #ffc85a !important; font-weight: 400; }
+body:has(.ch) .dp-yn > span { transform: none; }
+body:has(.ch) .dp-ask .dp-yn:not(.dp-yes) { color: #fff6df !important; }
+body:has(.ch) .dp-foot .dp-yn {
+  --line: linear-gradient(90deg, transparent 5%, #ffc85a 33%, #ffc85a 67%, transparent 95%);
+  min-height: 60px;
+  padding-top: 5px;
+  color: #fff6df !important;
+  font-size: 1.5rem;
+  background: var(--line) top / 100% 2px no-repeat;
+}
+body:has(.ch) .dp-foot > .dp-yn:last-child { background: var(--line) top / 100% 2px no-repeat, var(--line) bottom / 100% 2px no-repeat; }
+body:has(.ch) .dp-panel .dp-new small { color: #ffc85a; }
+
+@media (max-width: 359px) { body:has(.ch) .dp-tab::before { display: none; } }
+
+/* a phone held sideways */
+@media (max-height: 480px) and (orientation: landscape) {
+  .ch-stack { --row: 44px; --text: 1.35rem; padding-bottom: 8px; }
+  .ch-time { margin-top: 0; }
+  .ch-time > p:not(.ch-up) { display: none; }
+  .ch-clock { width: 62px; }
+  .ch-clock b { font-size: 1.9rem; }
+  .ch-up { min-height: 62px; }
+  .ch-mid { gap: 8px; padding-block: 6px; }
+  .ch-name { font-size: 2.4rem; }
+  .ch-foot { margin-bottom: 12px !important; }
+  .ch-entry > h1 { padding-block: 8px; }
+  .ch-hands > div { width: 62vw; height: 100%; aspect-ratio: auto; }
+  .ch-word { top: 36%; height: 26%; }
 }
 
-.charades-entry-panel :is(button,input):focus-visible {
-  outline: 3px solid var(--yellow);
-  outline-offset: 3px;
-}
-
-.charades-stage,
-.charades-lobby {
-  overflow-wrap: anywhere;
-}
-
-.charades-stage :is(p,h1,span):not(svg *),
-.charades-lobby :is(p,span,li) {
-  font-family: inherit !important;
-  color: white !important;
-  text-shadow: 2px 2px var(--ink) !important;
-}
-
-.charades-stage > :is(div,p,span):not(:has(svg)),
-.charades-lobby > :is(div,p) {
-  background: #171023ed;
-  padding: 12px 18px;
-  border-inline-start: 4px solid var(--yellow);
-  box-shadow: 4px 5px var(--ink);
-}
-
-.charades-stage > button,
-.charades-lobby button:not([aria-label]) {
-  background: var(--yellow) !important;
-  border: 3px solid var(--ink) !important;
-  color: var(--ink) !important;
-  font-family: inherit !important;
-  text-shadow: none !important;
-  box-shadow: 4px 5px var(--ink);
-}
-
-.charades-host > h1 {
-  align-self: center;
-  margin: 0;
-  font-weight: 950;
-}
-
-@media (min-width: 800px) {
-  .charades-playbook .charades-host {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
-    align-content: center;
-    align-items: center;
-    max-width: 70rem;
-    column-gap: 48px;
-    padding-inline: 44px;
-  }
-
-  .charades-host > h1 { grid-column: 1; grid-row: 1; justify-self: start; font-size: 1.65rem; }
-  .charades-host-players { grid-column: 1; grid-row: 2; }
-  .charades-host-clock {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    background: #bd294f;
-    border: 4px solid var(--ink);
-    box-shadow: 8px 9px var(--ink);
-    transform: skewX(-9deg);
-    padding: 18px;
-  }
-  .charades-host-clock > * { transform: skewX(9deg); }
-  .charades-host-clock svg { visibility: hidden; }
-  .charades-host-clock .tabular-nums { font-size: 5rem; }
-  .charades-host-actions { grid-column: 1 / -1; margin-block-start: 12px; }
-  .charades-host-actions, .charades-secondary-actions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .charades-secondary-actions { display: contents; }
-  .charades-host-actions .charades-end-turn { grid-column: 2; grid-row: 1; }
-  .charades-secondary-actions button:first-child { grid-column: 1; grid-row: 1; }
-  .charades-secondary-actions button:last-child { grid-column: 3; grid-row: 1; }
-}
-
-.charades-stage > div:not(:has(svg)):not(:has(div)) {
-  background: var(--ivory);
-  color: var(--ink);
-  border: 3px solid var(--ink);
-}
-
-.charades-stage > div:not(:has(svg)):not(:has(div)) :is(p,span) {
-  color: var(--ink) !important;
-  text-shadow: none !important;
-}
-
-.charades-lobby > div { max-width: 100%; }
-.charades-lobby li { gap: 12px; }
-
-.charades-stage > div.round-over:not(:has(svg)):not(:has(div)) { padding: 0; border: 0; background: none; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .ch-clock .left, .ch-row, .ch-corner::after { transition: none; } }

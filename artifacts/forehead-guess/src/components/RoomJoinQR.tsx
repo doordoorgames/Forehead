@@ -2,7 +2,6 @@ import { useState } from 'react';
 import QRCode from 'react-qr-code';
 import { useLang } from '@/context/LanguageContext';
 import { getParty } from '@/lib/party';
-import { CHARADES_LOBBY_TEXT, CHARADES_LOBBY_BOX_SHADOW } from '@/lib/charades-lobby-style';
 
 interface RoomJoinQRProps {
   roomCode: string;
@@ -15,8 +14,6 @@ export default function RoomJoinQR({ roomCode: gameCode, mode }: RoomJoinQRProps
   const roomCode = party?.code ?? gameCode;
   const { lang } = useLang();
   const isAr = lang === 'ar';
-  const charadesText = mode === 'charades' ? { ...CHARADES_LOBBY_TEXT, fontSize: 16 } : {};
-  const charadesBox = mode === 'charades' ? { boxShadow: CHARADES_LOBBY_BOX_SHADOW } : {};
   const [codeCopied, setCodeCopied] = useState(false);
   const [urlCopied, setUrlCopied] = useState(false);
 
@@ -50,6 +47,17 @@ export default function RoomJoinQR({ roomCode: gameCode, mode }: RoomJoinQRProps
   // Friends join on dordor.games before the game opens; the code is enough here.
   if (party) return null;
 
+  if (mode === 'charades') return (
+    <div className="ch-join">
+      <div className="ch-qr"><QRCode value={joinUrl} size={122} /></div>
+      <p>{isAr ? 'امسح الكود للدخول' : 'Scan to join'}</p>
+      <div className="ch-stack">
+        <button type="button" className="ch-row" onClick={handleCopyCode}>{codeCopied ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ الرمز' : 'Copy code')}</button>
+        <button type="button" className="ch-row" onClick={handleShare}>{urlCopied ? (isAr ? 'تم النسخ' : 'Link copied') : (isAr ? 'مشاركة الرابط' : 'Share link')}</button>
+      </div>
+    </div>
+  );
+
   return (
     <div style={{
       display: 'flex',
@@ -60,8 +68,6 @@ export default function RoomJoinQR({ roomCode: gameCode, mode }: RoomJoinQRProps
       background: '#0d0d14',
       border: '3px solid #a855f7',
       boxShadow: '5px 5px 0 #000, 0 0 20px rgba(168,85,247,0.25)',
-      ...charadesText,
-      ...charadesBox,
     }}>
       {/* QR code */}
       <div style={{
@@ -70,7 +76,6 @@ export default function RoomJoinQR({ roomCode: gameCode, mode }: RoomJoinQRProps
         display: 'inline-block',
         lineHeight: 0,
         boxShadow: '2px 2px 0 rgba(0,0,0,0.4)',
-        ...charadesBox,
       }}>
         <QRCode value={joinUrl} size={176} />
       </div>
@@ -85,7 +90,6 @@ export default function RoomJoinQR({ roomCode: gameCode, mode }: RoomJoinQRProps
           textTransform: 'uppercase',
           direction: isAr ? 'rtl' : 'ltr',
           margin: 0,
-          ...charadesText,
         }}>
           {isAr ? 'امسح الكود للدخول' : 'SCAN TO JOIN'}
         </p>
@@ -96,7 +100,6 @@ export default function RoomJoinQR({ roomCode: gameCode, mode }: RoomJoinQRProps
           letterSpacing: '0.05em',
           direction: isAr ? 'rtl' : 'ltr',
           margin: '3px 0 0',
-          ...charadesText,
         }}>
           {isAr ? 'أو أدخل الرمز يدويًا' : 'or enter the code manually'}
         </p>
@@ -118,8 +121,6 @@ export default function RoomJoinQR({ roomCode: gameCode, mode }: RoomJoinQRProps
             cursor: 'pointer',
             transition: 'all 0.15s',
             textTransform: 'uppercase',
-            ...charadesText,
-            ...charadesBox,
           }}
         >
           {codeCopied
@@ -141,8 +142,6 @@ export default function RoomJoinQR({ roomCode: gameCode, mode }: RoomJoinQRProps
             transition: 'background 0.15s',
             textTransform: 'uppercase',
             boxShadow: urlCopied ? 'none' : '2px 2px 0 #000',
-            ...charadesText,
-            ...charadesBox,
           }}
         >
           {urlCopied

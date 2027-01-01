@@ -3,7 +3,8 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
 import PetalSwoop from '@/components/PetalSwoop';
 import grassBg from '@assets/6E21F754-65A0-4119-A739-67DD40CAA6B4_1780250343871.png';
-import charadesBgNew from '@assets/125A4A6F-F984-4E1F-896A-FB167CA28D94_1782571007086.png';
+import { BackArrow } from '@/components/BackArrow';
+import './charades-host.css';
 import charadesHowToEn from '@assets/IMG_2149_1782759041386.png';
 import charadesHowToAr from '@assets/IMG_2148_1782759041386.jpeg';
 import characterHowToEn from '@assets/IMG_2150_1782760713908.jpeg';
@@ -383,18 +384,20 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
     const joining = view === 'join';
     const action = joining ? t.joinRoom : t.createRoom;
     return (
-      <main className="charades-playbook charades-entry" dir={isAr ? 'rtl' : 'ltr'}
-        style={{ backgroundImage: `url(${charadesBgNew})` }}>
-        {backToGamesLink}
-        {languageSwitcher}
+      <main className="ch" dir={isAr ? 'rtl' : 'ltr'}>
+        <header className="ch-top">
+          <a className="ch-corner" href="https://www.dordor.games/"><BackArrow />{t.back}</a>
+          <span />
+          <button type="button" className="ch-corner is-end" onClick={() => setLang(isAr ? 'en' : 'ar')}>{isAr ? 'English' : 'العربية'}</button>
+        </header>
         {accessDialogOverlay}
-        <section className="charades-entry-panel">
-          <h1 className="charades-plate charades-host-title">{view === 'main' ? t.charadesMode : action}</h1>
-          {view === 'main' && <>
-            <button type="button" className="charades-plate charades-end-turn" onClick={openCreateView}>{t.createRoom} <Bracket>{isAr ? 'كمضيف' : 'as admin'}</Bracket></button>
-            <button type="button" className="charades-plate" onClick={() => setView('join')}>{t.joinRoom} <Bracket>{isAr ? 'كضيف' : 'as guest'}</Bracket></button>
-            <button type="button" className="charades-plate" onClick={() => setTutorial(lang)}>{howToLabel}</button>
-          </>}
+        <section className="ch-entry">
+          <h1>{view === 'main' ? t.charadesMode : action}</h1>
+          {view === 'main' && <div className="ch-stack">
+            <button type="button" className="ch-row" onClick={openCreateView}>{t.createRoom} <Bracket>{isAr ? 'كمضيف' : 'as admin'}</Bracket></button>
+            <button type="button" className="ch-row" onClick={() => setView('join')}>{t.joinRoom} <Bracket>{isAr ? 'كضيف' : 'as guest'}</Bracket></button>
+            <button type="button" className="ch-row" onClick={() => setTutorial(lang)}>{howToLabel}</button>
+          </div>}
           {view === 'create' && <Form {...createForm}>
             <form onSubmit={createForm.handleSubmit(onCreateSubmit)}>
               <FormField control={createForm.control} name="hostName" render={({ field }) => (
@@ -402,9 +405,12 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   <Input {...field} maxLength={20} placeholder={t.namePlaceholder} />
                 </FormControl><FormMessage /></FormItem>
               )} />
-              <button type="submit" className="charades-plate charades-end-turn" disabled={createRoomMutation.isPending}>
-                {createRoomMutation.isPending ? '…' : action}
-              </button>
+              <div className="ch-stack">
+                <button type="submit" className="ch-row" disabled={createRoomMutation.isPending}>
+                  {createRoomMutation.isPending ? '…' : action}
+                </button>
+                <button type="button" className="ch-row" onClick={() => setView('main')}>{t.back}</button>
+              </div>
             </form>
           </Form>}
           {joining && <Form {...joinForm}>
@@ -419,12 +425,14 @@ export default function Home({ mode }: { mode: 'forehead' | 'character' | 'chara
                   <Input {...field} maxLength={20} placeholder={t.namePlaceholder} />
                 </FormControl><FormMessage /></FormItem>
               )} />
-              <button type="submit" className="charades-plate charades-end-turn" disabled={joinRoomMutation.isPending}>
-                {joinRoomMutation.isPending ? '…' : action}
-              </button>
+              <div className="ch-stack">
+                <button type="submit" className="ch-row" disabled={joinRoomMutation.isPending}>
+                  {joinRoomMutation.isPending ? '…' : action}
+                </button>
+                <button type="button" className="ch-row" onClick={() => setView('main')}>{t.back}</button>
+              </div>
             </form>
           </Form>}
-          {view !== 'main' && <button type="button" className="charades-plate" onClick={() => setView('main')}>{t.back}</button>}
         </section>
         {tutorialOverlay}
       </main>
